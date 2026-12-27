@@ -1,0 +1,114 @@
+---
+// Interactive: launch a ball and see its velocity split into x and y parts.
+// Everything moving is drawn by src/scripts/visuals/projectile.ts.
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="projectile" data-sim="projectile" aria-labelledby="projectile-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topic 1.5</span>
+    <h2 id="projectile-title">Projectile launcher</h2>
+    <p class="muted">
+      Set the launch speed, angle, and height, then launch. The blue arrow is the ball's velocity, split into
+      a sideways part and an up-and-down part. The red arrow is its acceleration, <i>g</i>, which never changes.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <svg class="sim-svg" data-scene role="img" aria-label="A ball launched from the left, flying along a curved path over a grid marked in meters"></svg>
+      <p class="sim-summary" data-summary></p>
+      <div class="transport">
+        <button type="button" class="button button-primary" data-play aria-pressed="false">▶ Launch</button>
+        <button type="button" class="button button-secondary" data-reset>Reset</button>
+        <button type="button" class="button button-secondary small" data-speed>Speed 1×</button>
+        <label class="scrub">
+          <span class="sr-only">Time</span>
+          <input type="range" min="0" max="3" step="0.01" value="0" data-scrub />
+        </label>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts three">
+        <div><dt>time</dt><dd data-out="t"></dd></div>
+        <div><dt><i>x</i></dt><dd data-out="x"></dd></div>
+        <div><dt><i>y</i></dt><dd data-out="y"></dd></div>
+        <div class="v"><dt><i>v</i><sub>x</sub></dt><dd data-out="vx"></dd></div>
+        <div class="v"><dt><i>v</i><sub>y</sub></dt><dd data-out="vy"></dd></div>
+        <div class="v"><dt>speed</dt><dd data-out="speed"></dd></div>
+      </dl>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>Launch</legend>
+        <Slider name="speed" min={4} max={25} step={1} value={15} unit="m/s" digits={0}>launch speed <i>v</i><sub>0</sub></Slider>
+        <Slider name="angle" min={0} max={90} step={1} value={50} unit="°" digits={0}>angle above level θ</Slider>
+        <Slider name="height" min={0} max={20} step={1} value={0} unit="m" digits={0}>launch height <i>h</i></Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Try a launch</legend>
+        <div class="chips">
+          <button type="button" class="chip" data-preset="12,0,20">Sideways off a cliff</button>
+          <button type="button" class="chip" data-preset="18,30,0">30°</button>
+          <button type="button" class="chip" data-preset="18,45,0">45°</button>
+          <button type="button" class="chip" data-preset="18,60,0">60°</button>
+          <button type="button" class="chip" data-preset="15,90,0">Straight up</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Show</legend>
+        <label class="check"><input type="checkbox" name="show-parts" checked /> <span>velocity parts <i>v</i><sub>x</sub> and <i>v</i><sub>y</sub></span></label>
+        <label class="check"><input type="checkbox" name="show-dots" checked /> <span>a dot every half second</span></label>
+        <label class="check"><input type="checkbox" name="show-shadows" /> <span>shadows on the ground and the wall</span></label>
+        <label class="check"><input type="checkbox" name="show-drop" /> <span>a ball dropped at the same moment</span></label>
+        <label class="check"><input type="checkbox" name="keep-paths" checked /> <span>keep earlier paths to compare</span></label>
+        <button type="button" class="chip clear" data-clear>Clear earlier paths</button>
+      </fieldset>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Launch at 30°, then at 60°, at the same speed. Which lands farther?</summary>
+        <p>
+          Neither: they land in the same spot. Angles that add up to 90° give the same range from level ground.
+          The 60° ball goes higher and stays in the air longer, but it moves sideways more slowly. 45° goes the
+          farthest.
+        </p>
+      </details>
+      <details>
+        <summary>Pick "Sideways off a cliff" and turn on the dropped ball. Which one lands first?</summary>
+        <p>
+          They land at the same time. Both start with <i>v</i><sub>y</sub> = 0 and both fall with the same
+          <i>g</i>. Moving sideways doesn't change how fast you fall.
+        </p>
+      </details>
+      <details>
+        <summary>Turn on the shadows. How does each shadow move?</summary>
+        <p>
+          The shadow on the ground moves at a steady speed, because <i>v</i><sub>x</sub> never changes. The
+          shadow on the wall moves exactly like a ball thrown straight up: it slows down, stops, and speeds back
+          up. A projectile is just those two motions happening at once.
+        </p>
+      </details>
+      <details>
+        <summary>At the very top, is the ball's velocity zero? Is its acceleration zero?</summary>
+        <p>
+          Neither. Only <i>v</i><sub>y</sub> is zero there; <i>v</i><sub>x</sub> is the same as at launch. The
+          acceleration is <i>g</i> = 9.8 m/s² downward everywhere, including the top. (Only "Straight up" has
+          the ball stop completely, for an instant.)
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpProjectile } from '../../scripts/visuals/projectile';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="projectile"]').forEach(setUpProjectile);
+</script>

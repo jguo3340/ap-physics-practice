@@ -1,0 +1,744 @@
+/* Shared look for the interactive visuals (src/components/visuals).
+   Colors stay the same in every visual, so students learn them once:
+     position  = the board's writing color (--text)
+     velocity  = blue marker / chalk       (--accent)
+     acceleration = red marker / pink chalk (--highlight)
+     displacement and area = green marker / yellow chalk (--force-green) */
+
+.sim {
+  min-width: 0;
+  padding: 24px;
+  scroll-margin-top: 80px;
+}
+
+.sim-head {
+  margin-bottom: 16px;
+}
+
+.sim-head p {
+  max-width: 46em;
+  margin: 0;
+}
+
+.sim-topics {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.sim-layout {
+  display: grid;
+  gap: 20px;
+}
+
+/* On wide screens the controls sit in a column on the right, and the "Try this"
+   questions go under the picture. On phones everything stacks in reading order. */
+@media (min-width: 960px) {
+  .sim-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'stage side'
+      'try side';
+    align-items: start;
+  }
+
+  .sim-stage {
+    grid-area: stage;
+  }
+
+  .sim-side {
+    grid-area: side;
+  }
+
+  .sim-layout > .try {
+    grid-area: try;
+  }
+}
+
+.sim-stage {
+  min-width: 0;
+}
+
+.sim-svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* Play, reset, speed, and the time scrubber, in one row under the picture. */
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+.transport .button {
+  padding: 0.35em 0.9em;
+}
+
+.transport .button.small {
+  font-size: 0.95rem;
+}
+
+.scrub {
+  flex: 1 1 160px;
+  display: flex;
+}
+
+.scrub input {
+  width: 100%;
+}
+
+.sim input[type='range'] {
+  accent-color: var(--accent);
+  height: 28px;
+  cursor: pointer;
+}
+
+.sim-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed color-mix(in srgb, var(--stroke) 55%, transparent);
+  border-radius: var(--sketch);
+}
+
+.readouts.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.readouts dt {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+.readouts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readouts.three dd {
+  font-size: 1.08rem;
+}
+
+.readouts .v dd {
+  color: var(--accent);
+}
+
+.readouts .a dd {
+  color: var(--highlight);
+}
+
+.readouts .g dd {
+  color: var(--force-green);
+}
+
+.sim-status {
+  min-height: 3.1em;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.controls {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.slider label {
+  font-size: 1rem;
+}
+
+.slider output {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 2px 12px;
+  border: 1.5px dashed var(--stroke);
+  border-radius: var(--sketch-sm);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  border-style: solid;
+  color: var(--accent);
+}
+
+.check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 1rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.check input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transform: translateY(2px);
+}
+
+/* "Try this" questions, with the answer hidden until opened. */
+.try {
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 2px dashed var(--border);
+}
+
+.try h3 {
+  font-size: 1.3rem;
+}
+
+.try details {
+  padding: 6px 0;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+.try details:last-child {
+  border-bottom: 0;
+}
+
+.try summary {
+  cursor: pointer;
+  font-size: 1.08rem;
+}
+
+.try summary:hover {
+  color: var(--accent);
+}
+
+.try details p {
+  max-width: 48em;
+  margin: 6px 0 4px 18px;
+  color: var(--text-muted);
+}
+
+/* ---- Inside the drawings ------------------------------------------------- */
+
+/* Notes written over lines get a thin outline in the board color, so they stay readable. */
+.sim-svg .halo,
+.sim-svg .tangent-label,
+.sim-svg .area-label,
+.sim-svg .dx-label,
+.sim-svg .turn text,
+.sim-svg .wall text,
+.sim-svg .v-label,
+.sim-svg .a-label,
+.sim-svg .g-label {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.sim-svg text {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  fill: var(--text);
+  stroke: none;
+}
+
+.sim-svg .drawn,
+.sim-svg .drawn * {
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sim-svg .tick-label {
+  font-size: 14px;
+  fill: var(--text-muted);
+}
+
+.sim-svg .axis-label {
+  font-size: 15px;
+  fill: var(--text-muted);
+}
+
+.sim-svg .grid path {
+  fill: none;
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.sim-svg .frame {
+  fill: none;
+  stroke: var(--grid-major);
+  stroke-width: 1.5;
+}
+
+.sim-svg .zero {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+
+.sim-svg .panel-title {
+  font-size: 16px;
+}
+
+.sim-svg .curve {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sim-svg .curve.ahead {
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  opacity: 0.55;
+}
+
+.sim-svg .curve.x,
+.sim-svg .curve-dot.x {
+  stroke: var(--text);
+}
+
+.sim-svg .curve.v,
+.sim-svg .curve-dot.v {
+  stroke: var(--accent);
+}
+
+.sim-svg .curve.a,
+.sim-svg .curve-dot.a {
+  stroke: var(--highlight);
+}
+
+.sim-svg .panel-title.x {
+  fill: var(--text);
+}
+
+.sim-svg .panel-title.v {
+  fill: var(--accent);
+}
+
+.sim-svg .panel-title.a {
+  fill: var(--highlight);
+}
+
+.sim-svg .curve-dot {
+  fill: var(--bg);
+  stroke-width: 3;
+}
+
+.sim-svg .cursor {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.sim-svg .tangent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-dasharray: 9 5;
+}
+
+.sim-svg .tangent-label {
+  fill: var(--accent);
+  font-size: 15px;
+}
+
+.sim-svg .area {
+  fill: color-mix(in srgb, var(--force-green) 22%, transparent);
+  stroke: none;
+}
+
+.sim-svg .area-label,
+.sim-svg .dx-label {
+  fill: var(--force-green);
+  font-size: 15px;
+}
+
+.sim-svg .turn circle {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+  stroke-dasharray: 3 3;
+}
+
+.sim-svg .turn text {
+  font-size: 14px;
+}
+
+.sim-svg .wall path {
+  fill: none;
+  stroke: var(--highlight);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
+.sim-svg .wall text {
+  font-size: 14px;
+  fill: var(--highlight);
+}
+
+.sim-svg .cart {
+  fill: var(--bg);
+  stroke: var(--text);
+}
+
+.sim-svg .v-arrow,
+.sim-svg .a-arrow,
+.sim-svg .g-arrow,
+.sim-svg .dx-arrow,
+.sim-svg .x-arrow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sim-svg .v-arrow {
+  stroke: var(--accent);
+}
+
+.sim-svg .a-arrow {
+  stroke: var(--highlight);
+}
+
+.sim-svg .g-arrow,
+.sim-svg .dx-arrow {
+  stroke: var(--force-green);
+}
+
+.sim-svg .x-arrow {
+  stroke: var(--text);
+}
+
+.sim-svg .v-label {
+  fill: var(--accent);
+  font-size: 18px;
+  font-style: italic;
+}
+
+.sim-svg .a-label {
+  fill: var(--highlight);
+  font-size: 18px;
+  font-style: italic;
+}
+
+.sim-svg .g-label {
+  fill: var(--force-green);
+  font-size: 16px;
+}
+
+.sim-svg .motion-dots circle {
+  fill: var(--text-muted);
+  opacity: 0.8;
+}
+
+.sim-svg .start-mark {
+  fill: none;
+  stroke: var(--force-green);
+}
+
+@media (max-width: 600px) {
+  .sim {
+    padding: 20px 14px;
+  }
+
+  .readouts dd {
+    font-size: 1.15rem;
+  }
+}
+
+/* ---- Projectile launcher ------------------------------------------------ */
+
+.sim-summary {
+  margin: 4px 0 0;
+  color: var(--force-green);
+  font-size: 1.05rem;
+}
+
+.chip.clear {
+  justify-self: start;
+  margin-top: 2px;
+  font-size: 0.95rem;
+}
+
+.sim-svg .ball {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.sim-svg .drop-ball {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+}
+
+.sim-svg .barrel {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.sim-svg .strobe circle {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.sim-svg .history path {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+
+.sim-svg .history text {
+  font-size: 13px;
+  fill: var(--text-muted);
+}
+
+.sim-svg .marks text {
+  font-size: 14px;
+}
+
+.sim-svg .mark-line {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+.sim-svg .v-arrow.part {
+  stroke-dasharray: 6 4;
+}
+
+.sim-svg .v-label.small {
+  font-size: 16px;
+}
+
+.sim-svg .sub {
+  font-size: 0.72em;
+}
+
+.sim-svg .shadow-x,
+.sim-svg .shadow-y {
+  fill: var(--force-green);
+  stroke: none;
+}
+
+.sim-svg .shadow-line {
+  fill: none;
+  stroke: var(--force-green);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 4;
+}
+
+/* ---- Boat crossing a river ---------------------------------------------- */
+
+.frame-switch {
+  margin-top: 4px;
+}
+
+/* Two choices drawn as one box split in the middle. */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.segmented label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border: 2px solid color-mix(in srgb, var(--stroke) 55%, transparent);
+  border-radius: var(--sketch-sm);
+  font-size: 1.02rem;
+  cursor: pointer;
+}
+
+.segmented label:has(input:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.segmented input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.sim-svg .water {
+  fill: color-mix(in srgb, var(--accent) 9%, transparent);
+  stroke: none;
+}
+
+.sim-svg .waves path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.sim-svg .bank {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.sim-svg .posts {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.sim-svg .dock {
+  fill: var(--surface-2);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.sim-svg .flag {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sim-svg .land-label {
+  font-size: 14px;
+  fill: var(--text-muted);
+}
+
+.sim-svg .landing {
+  fill: var(--force-green);
+}
+
+.sim-svg .landing-label {
+  fill: var(--force-green);
+}
+
+.sim-svg .boat {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-linejoin: round;
+}
+
+.sim-svg .boat-trail {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.sim-svg .boat-ahead {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+}
+
+.sim-svg .vec {
+  font-size: 15px;
+  font-style: normal;
+}
+
+.sim-svg .vec.dark {
+  fill: var(--text);
+}
+
+/* A key for the arrow colors, under the river. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.98rem;
+}
+
+.legend li::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  margin-right: 6px;
+  border-top: 3px solid currentColor;
+  vertical-align: middle;
+}
+
+.legend .v {
+  color: var(--accent);
+}
+
+.legend .g {
+  color: var(--force-green);
+}
+
+.legend .x {
+  color: var(--text);
+}

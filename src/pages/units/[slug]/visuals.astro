@@ -1,0 +1,105 @@
+---
+// The interactive visuals for a unit, at /units/<unit>/visuals. Only units that
+// have visuals (see src/data/visuals.ts) get this page.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MotionGraphs from '../../../components/visuals/MotionGraphs.astro';
+import Projectile from '../../../components/visuals/Projectile.astro';
+import RiverCrossing from '../../../components/visuals/RiverCrossing.astro';
+import { units, type Unit } from '../../../data/units';
+import { getUnitVisuals, type Visual } from '../../../data/visuals';
+import { url } from '../../../site';
+
+export function getStaticPaths() {
+  return units
+    .map((unit) => ({ unit, visuals: getUnitVisuals(unit.number) }))
+    .filter(({ visuals }) => visuals.length > 0)
+    .map(({ unit, visuals }) => ({ params: { slug: unit.slug }, props: { unit, visuals } }));
+}
+
+interface Props {
+  unit: Unit;
+  visuals: Visual[];
+}
+
+const { unit, visuals } = Astro.props;
+const components: Record<string, any> = {
+  'motion-graphs': MotionGraphs,
+  projectile: Projectile,
+  'river-crossing': RiverCrossing,
+};
+---
+
+<BaseLayout
+  title={`Visuals: Unit ${unit.number} ${unit.title}`}
+  description={`Interactive diagrams and graphs for Unit ${unit.number}: ${unit.title}.`}
+>
+  <section class="visuals-hero">
+    <div class="container">
+      <a class="back" href={url(`/units/${unit.slug}`)}>← Unit {unit.number}: {unit.title}</a>
+      <h1>See it move</h1>
+      <p class="lead muted">
+        Drag the sliders, press play, and watch what changes. Each one ends with a few questions to try
+        before you look at the answer.
+      </p>
+      <nav class="jump" aria-label="Visuals on this page">
+        {visuals.map((v) => <a href={`#${v.id}`}>{v.title}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  <div class="container visuals-body">
+    {
+      visuals.map((v) => {
+        const Component = components[v.id];
+        return Component ? <Component /> : null;
+      })
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .visuals-hero {
+    padding: 32px 0 24px;
+    border-bottom: 2px dashed var(--border);
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 16px;
+    font-size: 1.05rem;
+    text-decoration: none;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    max-width: 40em;
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .jump a {
+    padding: 3px 14px;
+    border: 2px solid var(--stroke);
+    border-radius: var(--sketch-sm);
+    color: var(--text);
+    font-size: 1.05rem;
+    text-decoration: none;
+  }
+
+  .jump a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .visuals-body {
+    display: grid;
+    gap: 20px;
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+</style>

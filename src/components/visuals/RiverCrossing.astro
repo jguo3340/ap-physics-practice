@@ -1,0 +1,116 @@
+---
+// Interactive: a boat crossing a moving river, seen from the shore or from the water.
+// Everything moving is drawn by src/scripts/visuals/river.ts.
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="river-crossing" data-sim="river" aria-labelledby="river-crossing-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topics 1.4 and 1.5</span>
+    <h2 id="river-crossing-title">Boat crossing a river</h2>
+    <p class="muted">
+      The river is 30 m wide and flows to the right. Choose the boat's speed, which way it points, and how fast
+      the water moves. Then switch between watching from the shore and riding along with the water.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <svg class="sim-svg" data-scene role="img" aria-label="A boat crossing a river from the bottom bank to the top bank while the current carries it sideways"></svg>
+      <ul class="legend" data-legend>
+        <li class="v"><i>v</i><sub>boat, water</sub>: the boat's own velocity, the way it points</li>
+        <li class="g" data-shore-only><i>v</i><sub>water, shore</sub>: the current</li>
+        <li class="x" data-shore-only><i>v</i><sub>boat, shore</sub> = the two added tip to tail</li>
+      </ul>
+      <div class="transport">
+        <button type="button" class="button button-primary" data-play aria-pressed="false">▶ Go</button>
+        <button type="button" class="button button-secondary" data-reset>Reset</button>
+        <label class="scrub">
+          <span class="sr-only">Time</span>
+          <input type="range" min="0" max="10" step="0.01" value="0" data-scrub />
+        </label>
+      </div>
+      <fieldset class="controls frame-switch">
+        <legend>Watch from</legend>
+        <div class="segmented">
+          <label><input type="radio" name="frame" value="shore" checked /> <span>the shore</span></label>
+          <label><input type="radio" name="frame" value="water" /> <span>a raft floating with the water</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts">
+        <div><dt data-time-label>time</dt><dd data-out="t"></dd></div>
+        <div><dt>crossing takes</dt><dd data-out="time"></dd></div>
+        <div class="g"><dt>lands this far from straight across</dt><dd data-out="drift"></dd></div>
+        <div><dt data-speed-label>speed seen from shore</dt><dd data-out="speed"></dd></div>
+      </dl>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>The boat and the river</legend>
+        <Slider name="boat" min={1} max={6} step={0.5} value={4} unit="m/s">boat speed in the water</Slider>
+        <Slider name="heading" min={-60} max={60} step={5} value={0} unit="°" digits={0}>aim upstream (+) or downstream (−)</Slider>
+        <Slider name="current" min={0} max={4} step={0.5} value={2} unit="m/s">river current</Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Try a crossing</legend>
+        <div class="chips">
+          <button type="button" class="chip" data-preset="4,0,2">Aim straight across</button>
+          <button type="button" class="chip" data-preset="4,30,2">Aim 30° upstream</button>
+          <button type="button" class="chip" data-preset="4,-30,2">Aim 30° downstream</button>
+          <button type="button" class="chip" data-preset="2,0,3.5">Weak boat, strong current</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Show</legend>
+        <label class="check"><input type="checkbox" name="show-vectors" checked /> <span>velocity arrows, tip to tail</span></label>
+      </fieldset>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Aim straight across, then change the current. Does the crossing take longer?</summary>
+        <p>
+          No. Only the across part of the boat's velocity gets it to the other side, and the current pushes
+          sideways. A faster current makes the boat land farther downstream in the same time.
+        </p>
+      </details>
+      <details>
+        <summary>With the boat at 4 m/s and the current at 2 m/s, which angle lands straight across?</summary>
+        <p>
+          30° upstream. The upstream part of the boat's velocity is 4 sin 30° = 2 m/s, which cancels the
+          current. The trip takes longer (8.7 s instead of 7.5 s), because less of the boat's speed goes
+          across.
+        </p>
+      </details>
+      <details>
+        <summary>Switch to the raft. Why does the boat's path look different?</summary>
+        <p>
+          Velocity depends on who is watching. Riding with the water, you only see the boat's own velocity,
+          so it goes straight where it points. From the shore you add the water's velocity:
+          <i>v</i><sub>boat, shore</sub> = <i>v</i><sub>boat, water</sub> + <i>v</i><sub>water, shore</sub>. Both
+          views agree on how long the crossing takes.
+        </p>
+      </details>
+      <details>
+        <summary>Can the boat land straight across if the current is faster than the boat?</summary>
+        <p>
+          No. To cancel the current, the boat's upstream part would have to equal the current, but that part
+          can never be bigger than the boat's whole speed. Try "Weak boat, strong current" and see.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpRiverCrossing } from '../../scripts/visuals/river';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="river"]').forEach(setUpRiverCrossing);
+</script>

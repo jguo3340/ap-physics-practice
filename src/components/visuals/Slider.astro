@@ -1,0 +1,25 @@
+---
+// One labeled slider for the interactive visuals. The value next to the label
+// is filled in and kept up to date by the visual's script (readSlider in
+// src/scripts/visuals/svg.ts).
+interface Props {
+  name: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  /** Shown after the number, e.g. "m/s" */
+  unit?: string;
+  /** Decimal places to show */
+  digits?: number;
+}
+
+const { name, min, max, step, value, unit = '', digits = 1 } = Astro.props;
+const id = `slider-${name}-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class="slider">
+  <label for={id}><slot /></label>
+  <output for={id}></output>
+  <input id={id} name={name} type="range" min={min} max={max} step={step} value={value} data-unit={unit} data-digits={digits} />
+</div>
