@@ -10,14 +10,21 @@ import '../../styles/visuals.css';
     <span class="sim-topics">Topic 1.5</span>
     <h2 id="projectile-title">Projectile launcher</h2>
     <p class="muted">
-      Set the launch speed, angle, and height, then launch. The blue arrow is the ball's velocity, split into
-      a sideways part and an up-and-down part. The red arrow is its acceleration, <i>g</i>, which never changes.
+      Pull the tip of the launch arrow to aim: its direction is the angle and its length is the speed. Then
+      launch. The blue arrow is the ball's velocity, split into a sideways part and an up-and-down part. The red
+      arrow is its acceleration, <i>g</i>, which never changes.
     </p>
   </header>
 
   <div class="sim-layout">
     <div class="sim-stage">
-      <svg class="sim-svg" data-scene role="img" aria-label="A ball launched from the left, flying along a curved path over a grid marked in meters"></svg>
+      <div class="stage3d" data-stage role="img" aria-label="A 3D cannon on a tower launching a ball along a curved path, in front of a board marked in meters">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="3d" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="side" aria-pressed="false">Side</button>
+        </div>
+        <p class="stage-hint">Drag a <span class="grip-dot"></span> to aim or raise · drag anywhere else to turn</p>
+      </div>
       <p class="sim-summary" data-summary></p>
       <div class="transport">
         <button type="button" class="button button-primary" data-play aria-pressed="false">▶ Launch</button>
@@ -63,7 +70,7 @@ import '../../styles/visuals.css';
         <legend>Show</legend>
         <label class="check"><input type="checkbox" name="show-parts" checked /> <span>velocity parts <i>v</i><sub>x</sub> and <i>v</i><sub>y</sub></span></label>
         <label class="check"><input type="checkbox" name="show-dots" checked /> <span>a dot every half second</span></label>
-        <label class="check"><input type="checkbox" name="show-shadows" /> <span>shadows on the ground and the wall</span></label>
+        <label class="check"><input type="checkbox" name="show-shadows" /> <span>shadows on the ground and on a pole</span></label>
         <label class="check"><input type="checkbox" name="show-drop" /> <span>a ball dropped at the same moment</span></label>
         <label class="check"><input type="checkbox" name="keep-paths" checked /> <span>keep earlier paths to compare</span></label>
         <button type="button" class="chip clear" data-clear>Clear earlier paths</button>

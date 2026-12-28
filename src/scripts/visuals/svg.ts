@@ -1,9 +1,9 @@
-// Small drawing helpers shared by the interactive visuals in src/components/visuals.
+// Small helpers shared by the interactive visuals in src/components/visuals:
+// sliders, number formatting, the play clock, and drawing the 2D graphs.
 //
-// Each visual draws into an <svg> whose coordinates are real screen pixels: when
-// the box changes size, the visual lays itself out again. That keeps the text the
-// same readable size on a phone and on a laptop, instead of shrinking a fixed
-// drawing down to fit a narrow screen.
+// Graphs draw into an <svg> whose coordinates are real screen pixels: when the
+// box changes size, the graph lays itself out again. That keeps the text the
+// same readable size on a phone and on a laptop. The 3D scenes use scene3d.ts.
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -33,51 +33,9 @@ export function label(parent: Element, x: number, y: number, text: string, attrs
   return el;
 }
 
-/**
- * A label with subscripts: pass the pieces in order, and every second piece is
- * written as a subscript. subLabel(g, x, y, ['v', 'y', ' = 0']) draws v_y = 0.
- */
-export function subLabel(parent: Element, x: number, y: number, pieces: string[], attrs: Attrs = {}) {
-  const el = svg('text', { x, y, ...attrs }, parent);
-  setSubText(el, pieces);
-  return el;
-}
-
-/** Replaces a label's text with pieces whose every second one is a subscript. */
-export function setSubText(el: SVGTextElement, pieces: string[]) {
-  el.replaceChildren();
-  pieces.forEach((piece, i) => {
-    if (!piece) return;
-    const span = svg('tspan', i % 2 ? { class: 'sub', 'baseline-shift': 'sub' } : {}, el);
-    span.textContent = piece;
-  });
-}
-
 /** "M x y L x y ..." through the points. */
 export function linePath(points: Point[]): string {
   return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-}
-
-/**
- * An arrow from (x1, y1) to (x2, y2) with an open, hand-drawn style head, as one
- * path. Returns an empty path when the arrow is too short to draw.
- */
-export function arrowPath(x1: number, y1: number, x2: number, y2: number, head = 10): string {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const length = Math.hypot(dx, dy);
-  if (length < 3) return '';
-  const size = Math.min(head, length * 0.6);
-  const ux = dx / length;
-  const uy = dy / length;
-  // Two short strokes swept back at about 30° from the shaft.
-  const back = (side: number): Point => [
-    x2 - size * (ux * 0.87 - uy * 0.5 * side),
-    y2 - size * (uy * 0.87 + ux * 0.5 * side),
-  ];
-  const [ax, ay] = back(1);
-  const [bx, by] = back(-1);
-  return `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} M${ax.toFixed(1)} ${ay.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)}`;
 }
 
 /** A number with a real minus sign and no "−0.0". */
@@ -201,4 +159,13 @@ export function readSlider(root: Element, name: string) {
     },
     show,
   };
+}
+
+/** Rounds a value to a range input's step and keeps it inside the input's range. */
+export function snap(value: number, input: HTMLInputElement) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const step = Number(input.step) || 1;
+  const snapped = Math.round((value - min) / step) * step + min;
+  return Number(Math.min(Math.max(snapped, min), max).toFixed(6));
 }

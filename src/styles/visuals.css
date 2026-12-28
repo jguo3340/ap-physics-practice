@@ -275,18 +275,154 @@
   color: var(--text-muted);
 }
 
+/* ---- 3D scenes (src/scripts/visuals/scene3d.ts) --------------------------- */
+
+.stage3d {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sketch);
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--surface-2) 70%, transparent), transparent 75%);
+  border: 2px solid color-mix(in srgb, var(--stroke) 35%, transparent);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage3d.turning,
+.stage3d.dragging {
+  cursor: grabbing;
+}
+
+.stage3d.over-handle {
+  cursor: pointer;
+}
+
+.stage-canvas {
+  display: block;
+  touch-action: none;
+}
+
+.stage-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.label3d {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text);
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 6px var(--bg);
+}
+
+.label3d.tick {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.label3d.big {
+  font-size: 22px;
+}
+
+.label3d.v {
+  color: var(--accent);
+}
+
+.label3d.a {
+  color: var(--highlight);
+}
+
+.label3d.g {
+  color: var(--force-green);
+}
+
+.label3d.note {
+  font-size: 14px;
+}
+
+.label3d sub {
+  font-size: 0.72em;
+}
+
+/* Camera buttons in the corner of a 3D scene. */
+.view-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.view-button {
+  padding: 2px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--stroke) 50%, transparent);
+  border-radius: var(--sketch-sm);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.view-button:hover,
+.view-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stage-hint {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 2;
+  margin: 0;
+  max-width: calc(100% - 150px);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.25;
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--bg);
+  transition: opacity 0.6s;
+}
+
+.stage3d.touched .stage-hint {
+  opacity: 0;
+}
+
+/* The yellow (orange on the whiteboard) ball that marks a draggable tip. */
+.grip-dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #f0a020;
+  vertical-align: -0.05em;
+}
+
+:root[data-mode='dark'] .grip-dot {
+  background: #f2d46b;
+}
+
+.sim-svg.graphs {
+  margin-top: 4px;
+  cursor: ew-resize;
+}
+
 /* ---- Inside the drawings ------------------------------------------------- */
 
 /* Notes written over lines get a thin outline in the board color, so they stay readable. */
-.sim-svg .halo,
 .sim-svg .tangent-label,
 .sim-svg .area-label,
-.sim-svg .dx-label,
 .sim-svg .turn text,
-.sim-svg .wall text,
-.sim-svg .v-label,
-.sim-svg .a-label,
-.sim-svg .g-label {
+.sim-svg .wall text {
   paint-order: stroke;
   stroke: var(--bg);
   stroke-width: 5px;
@@ -298,14 +434,6 @@
   font-size: 16px;
   fill: var(--text);
   stroke: none;
-}
-
-.sim-svg .drawn,
-.sim-svg .drawn * {
-  fill: none;
-  stroke: var(--text);
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .sim-svg .tick-label {
@@ -409,8 +537,7 @@
   stroke: none;
 }
 
-.sim-svg .area-label,
-.sim-svg .dx-label {
+.sim-svg .area-label {
   fill: var(--force-green);
   font-size: 15px;
 }
@@ -438,65 +565,6 @@
   fill: var(--highlight);
 }
 
-.sim-svg .cart {
-  fill: var(--bg);
-  stroke: var(--text);
-}
-
-.sim-svg .v-arrow,
-.sim-svg .a-arrow,
-.sim-svg .g-arrow,
-.sim-svg .dx-arrow,
-.sim-svg .x-arrow {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sim-svg .v-arrow {
-  stroke: var(--accent);
-}
-
-.sim-svg .a-arrow {
-  stroke: var(--highlight);
-}
-
-.sim-svg .g-arrow,
-.sim-svg .dx-arrow {
-  stroke: var(--force-green);
-}
-
-.sim-svg .x-arrow {
-  stroke: var(--text);
-}
-
-.sim-svg .v-label {
-  fill: var(--accent);
-  font-size: 18px;
-  font-style: italic;
-}
-
-.sim-svg .a-label {
-  fill: var(--highlight);
-  font-size: 18px;
-  font-style: italic;
-}
-
-.sim-svg .g-label {
-  fill: var(--force-green);
-  font-size: 16px;
-}
-
-.sim-svg .motion-dots circle {
-  fill: var(--text-muted);
-  opacity: 0.8;
-}
-
-.sim-svg .start-mark {
-  fill: none;
-  stroke: var(--force-green);
-}
-
 @media (max-width: 600px) {
   .sim {
     padding: 20px 14px;
@@ -519,81 +587,6 @@
   justify-self: start;
   margin-top: 2px;
   font-size: 0.95rem;
-}
-
-.sim-svg .ball {
-  fill: var(--text);
-  stroke: var(--bg);
-  stroke-width: 2;
-}
-
-.sim-svg .drop-ball {
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2.5;
-  stroke-dasharray: 4 3;
-}
-
-.sim-svg .barrel {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 9;
-  stroke-linecap: round;
-}
-
-.sim-svg .strobe circle {
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2;
-}
-
-.sim-svg .history path {
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2;
-  stroke-dasharray: 1 5;
-  stroke-linecap: round;
-}
-
-.sim-svg .history text {
-  font-size: 13px;
-  fill: var(--text-muted);
-}
-
-.sim-svg .marks text {
-  font-size: 14px;
-}
-
-.sim-svg .mark-line {
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 1.2;
-  stroke-dasharray: 3 4;
-}
-
-.sim-svg .v-arrow.part {
-  stroke-dasharray: 6 4;
-}
-
-.sim-svg .v-label.small {
-  font-size: 16px;
-}
-
-.sim-svg .sub {
-  font-size: 0.72em;
-}
-
-.sim-svg .shadow-x,
-.sim-svg .shadow-y {
-  fill: var(--force-green);
-  stroke: none;
-}
-
-.sim-svg .shadow-line {
-  fill: none;
-  stroke: var(--force-green);
-  stroke-width: 1.2;
-  stroke-dasharray: 2 4;
 }
 
 /* ---- Boat crossing a river ---------------------------------------------- */
@@ -628,86 +621,6 @@
 .segmented input {
   accent-color: var(--accent);
   margin: 0;
-}
-
-.sim-svg .water {
-  fill: color-mix(in srgb, var(--accent) 9%, transparent);
-  stroke: none;
-}
-
-.sim-svg .waves path {
-  fill: none;
-  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.sim-svg .bank {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 3;
-}
-
-.sim-svg .posts {
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2;
-}
-
-.sim-svg .dock {
-  fill: var(--surface-2);
-  stroke: var(--text);
-  stroke-width: 2;
-}
-
-.sim-svg .flag {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.sim-svg .land-label {
-  font-size: 14px;
-  fill: var(--text-muted);
-}
-
-.sim-svg .landing {
-  fill: var(--force-green);
-}
-
-.sim-svg .landing-label {
-  fill: var(--force-green);
-}
-
-.sim-svg .boat {
-  fill: var(--bg);
-  stroke: var(--text);
-  stroke-linejoin: round;
-}
-
-.sim-svg .boat-trail {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-
-.sim-svg .boat-ahead {
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 2;
-  stroke-dasharray: 3 6;
-  stroke-linecap: round;
-}
-
-.sim-svg .vec {
-  font-size: 15px;
-  font-style: normal;
-}
-
-.sim-svg .vec.dark {
-  fill: var(--text);
 }
 
 /* A key for the arrow colors, under the river. */

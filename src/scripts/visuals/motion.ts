@@ -5,19 +5,8 @@
 // The cart moves with constant acceleration, so everything comes from
 //   x = x0 + v0 t + ½ a t²   and   v = v0 + a t.
 
-import {
-  Plot,
-  arrowPath,
-  fmt,
-  label,
-  linePath,
-  makeClock,
-  onResize,
-  readSlider,
-  set,
-  svg,
-  uniqueId,
-} from './svg';
+import { CartScene } from './cart3d';
+import { Plot, fmt, label, linePath, makeClock, onResize, readSlider, set, snap, svg, uniqueId } from './svg';
 
 /** The track runs from −TRACK to +TRACK meters. */
 const TRACK = 10;
@@ -70,7 +59,7 @@ const PRESETS: Record<string, Motion> = {
 };
 
 export function setUpMotionGraphs(root: HTMLElement) {
-  const trackSvg = root.querySelector<SVGSVGElement>('[data-track]')!;
+  const stageBox = root.querySelector<HTMLElement>('[data-stage]')!;
   const graphSvg = root.querySelector<SVGSVGElement>('[data-graphs]')!;
   const playButton = root.querySelector<HTMLButtonElement>('[data-play]')!;
   const resetButton = root.querySelector<HTMLButtonElement>('[data-reset]')!;
@@ -97,101 +86,36 @@ export function setUpMotionGraphs(root: HTMLElement) {
   let t = 0;
   let speed = 1;
 
-  // ---- Track ---------------------------------------------------------------
-  let track: {
-    sx: (x: number) => number;
-    scale: number;
-    y: number;
-    cart: SVGGElement;
-    vArrow: SVGPathElement;
-    aArrow: SVGPathElement;
-    vText: SVGTextElement;
-    aText: SVGTextElement;
-    dots: SVGGElement;
-    start: SVGPathElement;
-    dx: SVGPathElement;
-    dxText: SVGTextElement;
-  };
+  // ---- The 3D cart and track (src/scripts/visuals/cart3d.ts) -------------------
 
-  function layoutTrack(width: number) {
-    trackSvg.replaceChildren();
-    const height = width < 520 ? 150 : 160;
-    set(trackSvg, { viewBox: `0 0 ${width} ${height}`, height });
+  const scene = new CartScene(stageBox, {
+    grab: () => {
+      // Dragging restarts the motion from where the cart is right now.
+      clock.stop();
+      if (t > 0) {
+        setStart(position(motion, t), velocity(motion, t), motion.a);
+        t = 0;
+      }
+      root.classList.add('is-dragging');
+    },
+    x0: (x) => setStart(x, motion.v0, motion.a),
+    v0: (v) => setStart(motion.x0, v, motion.a),
+    a: (a) => setStart(motion.x0, motion.v0, a),
+    release: () => root.classList.remove('is-dragging'),
+  });
 
-    const pad = 26;
-    const scale = (width - 2 * pad) / (2 * TRACK);
-    const sx = (x: number) => pad + (x + TRACK) * scale;
-    const y = 92;
-
-    const ground = svg('g', { class: 'drawn' }, trackSvg);
-    svg('path', { d: `M${sx(-TRACK)} ${y} L${sx(TRACK)} ${y}`, 'stroke-width': 3 }, ground);
-    // Bumpers at each end of the track.
-    svg('path', { d: `M${sx(-TRACK)} ${y} l0 -22 M${sx(TRACK)} ${y} l0 -22`, 'stroke-width': 3 }, ground);
-    const tickStep = width < 520 ? 2 : 1;
-    let ticks = '';
-    for (let x = -TRACK; x <= TRACK; x += tickStep) ticks += `M${sx(x)} ${y} l0 ${x % 5 === 0 ? 9 : 5} `;
-    svg('path', { d: ticks, 'stroke-width': 1.5 }, ground);
-    for (let x = -TRACK; x <= TRACK; x += 5) {
-      label(trackSvg, sx(x), y + 26, fmt(x, 0), { class: 'tick-label', 'text-anchor': 'middle' });
-    }
-    label(trackSvg, sx(TRACK), y + 46, 'x (m)', { class: 'axis-label', 'text-anchor': 'end' });
-
-    const dots = svg('g', { class: 'motion-dots' }, trackSvg);
-    const start = svg('path', { class: 'start-mark', 'stroke-width': 2 }, trackSvg);
-    const dx = svg('path', { class: 'dx-arrow', 'stroke-width': 2.5 }, trackSvg);
-    const dxText = label(trackSvg, 0, y + 46, '', { class: 'dx-label', 'text-anchor': 'middle' });
-
-    // The cart: a body and two wheels, drawn around its center at (0, 0).
-    const cart = svg('g', { class: 'cart' }, trackSvg);
-    svg('rect', { x: -19, y: -21, width: 38, height: 17, rx: 4, 'stroke-width': 2.5 }, cart);
-    svg('circle', { cx: -10, cy: -4, r: 4, 'stroke-width': 2 }, cart);
-    svg('circle', { cx: 10, cy: -4, r: 4, 'stroke-width': 2 }, cart);
-
-    const vArrow = svg('path', { class: 'v-arrow', 'stroke-width': 3 }, trackSvg);
-    const aArrow = svg('path', { class: 'a-arrow', 'stroke-width': 3 }, trackSvg);
-    const vText = label(trackSvg, 0, 0, 'v', { class: 'v-label' });
-    const aText = label(trackSvg, 0, 0, 'a', { class: 'a-label' });
-
-    track = { sx, scale, y, cart, vArrow, aArrow, vText, aText, dots, start, dx, dxText };
+  /** Sets new starting values, snapped to the sliders' steps and kept in their ranges. */
+  function setStart(x0: number, v0: number, a: number) {
+    sliders.x0.value = snap(x0, sliders.x0.input);
+    sliders.v0.value = snap(v0, sliders.v0.input);
+    sliders.a.value = snap(a, sliders.a.input);
+    changed();
   }
 
   function drawTrack() {
-    const { sx, scale, y } = track;
-    const x = position(motion, t);
-    const v = velocity(motion, t);
-    const cx = sx(x);
-    set(track.cart, { transform: `translate(${cx.toFixed(1)} ${y})` });
-
-    // Velocity arrow: as long as the distance the cart would cover in 1 s.
-    const vy = y - 34;
-    set(track.vArrow, { d: arrowPath(cx, vy, cx + v * scale, vy) });
-    const vShown = Math.abs(v * scale) >= 3;
-    set(track.vText, { x: cx + v * scale + (v >= 0 ? 6 : -16), y: vy + 6, visibility: vShown ? 'visible' : 'hidden' });
-
-    // Acceleration arrow, drawn a little longer than velocity so small values still show.
-    const ay = y - 60;
-    const aLength = motion.a * scale * 1.6;
-    set(track.aArrow, { d: arrowPath(cx, ay, cx + aLength, ay) });
-    const aShown = Math.abs(aLength) >= 3;
-    set(track.aText, { x: cx + aLength + (motion.a >= 0 ? 6 : -16), y: ay + 6, visibility: aShown ? 'visible' : 'hidden' });
-
-    // Where the cart started, and an arrow for its displacement since then.
-    const sx0 = sx(motion.x0);
-    set(track.start, { d: `M${sx0} ${y + 33} l0 -8` });
-    const dxY = y + 30;
-    const displacement = x - motion.x0;
-    set(track.dx, { d: arrowPath(sx0, dxY, cx, dxY, 8) });
-    const middle = (sx0 + cx) / 2;
-    track.dxText.textContent = `Δx = ${fmt(displacement)} m`;
-    set(track.dxText, { x: Math.min(Math.max(middle, 50), sx(TRACK) - 80) });
-
-    // A dot where the cart was at each whole second (a motion map).
-    track.dots.replaceChildren();
-    if (toggles.dots.checked) {
-      for (let s = 0; s <= t + 1e-9; s += 1) {
-        svg('circle', { cx: sx(position(motion, s)), cy: y - 4, r: 3.5 }, track.dots);
-      }
-    }
+    const dots: number[] = [];
+    if (toggles.dots.checked) for (let s = 0; s <= t + 1e-9; s += 1) dots.push(position(motion, s));
+    scene.update({ t, x: position(motion, t), v: velocity(motion, t), a: motion.a, x0: motion.x0, dots });
   }
 
   // ---- Graphs --------------------------------------------------------------
@@ -356,7 +280,7 @@ export function setUpMotionGraphs(root: HTMLElement) {
       svg('circle', { cx: tx, cy: x.plot.py(position(motion, turn)), r: 6 }, graphs.turn);
       svg('circle', { cx: tx, cy: v.plot.py(0), r: 6 }, graphs.turn);
       // Words only while the cursor is elsewhere, so they don't cover the slope and area notes.
-      if (Math.abs(t - turn) > 0.8) {
+      if (Math.abs(t - turn) > 1.6) {
         const peak = motion.a < 0;
         label(graphs.turn, tx, x.plot.py(position(motion, turn)) + (peak ? -12 : 24), 'turns around', {
           'text-anchor': 'middle',
@@ -491,9 +415,33 @@ export function setUpMotionGraphs(root: HTMLElement) {
     });
   });
 
-  onResize(trackSvg.parentElement!, (width) => {
-    layoutTrack(width);
+  onResize(graphSvg.parentElement!, (width) => {
     layoutGraphs(width);
     render();
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      scene.view(button.dataset.view === 'side' ? 'side' : '3d');
+      root.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    });
+  });
+
+  // Drag along any graph to move through time.
+  const scrubGraph = (event: PointerEvent) => {
+    const rect = graphSvg.getBoundingClientRect();
+    const plot = graphs.x.plot;
+    const px = ((event.clientX - rect.left) / rect.width) * graphSvg.viewBox.baseVal.width;
+    const time = ((px - plot.x) / plot.w) * DURATION;
+    clock.stop();
+    t = Math.min(Math.max(time, 0), end);
+    render();
+  };
+  graphSvg.addEventListener('pointerdown', (event) => {
+    graphSvg.setPointerCapture(event.pointerId);
+    scrubGraph(event);
+  });
+  graphSvg.addEventListener('pointermove', (event) => {
+    if (graphSvg.hasPointerCapture(event.pointerId)) scrubGraph(event);
   });
 }

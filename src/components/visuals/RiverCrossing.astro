@@ -10,14 +10,21 @@ import '../../styles/visuals.css';
     <span class="sim-topics">Topics 1.4 and 1.5</span>
     <h2 id="river-crossing-title">Boat crossing a river</h2>
     <p class="muted">
-      The river is 30 m wide and flows to the right. Choose the boat's speed, which way it points, and how fast
-      the water moves. Then switch between watching from the shore and riding along with the water.
+      The river is 30 m wide and flows to the right. Pull the tip of the boat's blue arrow to steer it and set
+      its speed, and pull the green current arrow to change how fast the water moves. Then switch between
+      watching from the shore and riding along with the water.
     </p>
   </header>
 
   <div class="sim-layout">
     <div class="sim-stage">
-      <svg class="sim-svg" data-scene role="img" aria-label="A boat crossing a river from the bottom bank to the top bank while the current carries it sideways"></svg>
+      <div class="stage3d" data-stage role="img" aria-label="A 3D river with a boat crossing from the near bank to the far bank while the current carries it sideways">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="3d" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="above" aria-pressed="false">From above</button>
+        </div>
+        <p class="stage-hint">Drag a <span class="grip-dot"></span> to steer or change the current · drag anywhere else to turn</p>
+      </div>
       <ul class="legend" data-legend>
         <li class="v"><i>v</i><sub>boat, water</sub>: the boat's own velocity, the way it points</li>
         <li class="g" data-shore-only><i>v</i><sub>water, shore</sub>: the current</li>
@@ -51,9 +58,9 @@ import '../../styles/visuals.css';
 
       <fieldset class="controls">
         <legend>The boat and the river</legend>
-        <Slider name="boat" min={1} max={6} step={0.5} value={4} unit="m/s">boat speed in the water</Slider>
-        <Slider name="heading" min={-60} max={60} step={5} value={0} unit="°" digits={0}>aim upstream (+) or downstream (−)</Slider>
-        <Slider name="current" min={0} max={4} step={0.5} value={2} unit="m/s">river current</Slider>
+        <Slider name="boat" min={1} max={6} step={0.1} value={4} unit="m/s">boat speed in the water</Slider>
+        <Slider name="heading" min={-60} max={60} step={1} value={0} unit="°" digits={0}>aim upstream (+) or downstream (−)</Slider>
+        <Slider name="current" min={0} max={4} step={0.1} value={2} unit="m/s">river current</Slider>
       </fieldset>
 
       <fieldset class="controls">
