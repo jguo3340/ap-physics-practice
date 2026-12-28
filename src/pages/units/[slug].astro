@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import WeightBar from '../../components/WeightBar.astro';
 import { examFormat, units, type Unit } from '../../data/units';
 import { getUnitQuestions } from '../../lib/questions';
+import { getUnitVisuals } from '../../data/visuals';
 import { url } from '../../site';
 
 export function getStaticPaths() {
@@ -21,6 +22,8 @@ const next = units[index + 1];
 const questions = await getUnitQuestions(unit.number);
 const practiceUrl = url(`/units/${unit.slug}/practice`);
 const practiceTopics = unit.topics.filter((t) => questions.some((q) => q.topic === t.id));
+const visuals = getUnitVisuals(unit.number);
+const visualsUrl = url(`/units/${unit.slug}/visuals`);
 const minutes = Math.max(1, Math.round((questions.length * examFormat[0].minutes) / examFormat[0].questions));
 ---
 
@@ -37,6 +40,7 @@ const minutes = Math.max(1, Math.round((questions.length * examFormat[0].minutes
 
       <nav class="jump" aria-label="On this page">
         <a href="#practice">Practice</a>
+        <a href="#visuals">Visuals</a>
         <a href="#cheat-sheet">Cheat sheet</a>
         <a href="#topics">Topics</a>
       </nav>
@@ -91,6 +95,42 @@ const minutes = Math.max(1, Math.round((questions.length * examFormat[0].minutes
               Practice for this unit is on the way. You'll be able to answer AP-style multiple-choice
               questions for the whole unit or one topic at a time, with an explanation after each
               answer.
+            </p>
+            <span class="status">Coming soon</span>
+          </>
+        )
+      }
+    </section>
+
+    <section id="visuals" class="panel card">
+      <h2>Interactive visuals</h2>
+      {
+        visuals.length > 0 ? (
+          <>
+            <p class="muted">
+              3D scenes and graphs you can play with: drag the handles or the sliders, press play, and watch what changes.
+            </p>
+            <ul class="visual-links">
+              {visuals.map((v) => (
+                <li>
+                  <a href={`${visualsUrl}#${v.id}`}>
+                    <strong>{v.title}</strong>
+                    <span class="muted">{v.blurb}</span>
+                    <span class="visual-topics">
+                      {v.topics.length > 1 ? 'Topics' : 'Topic'} {v.topics.join(', ')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class="button button-primary" href={visualsUrl}>
+              Open the visuals →
+            </a>
+          </>
+        ) : (
+          <>
+            <p class="muted">
+              Interactive diagrams and graphs for this unit are on the way.
             </p>
             <span class="status">Coming soon</span>
           </>
@@ -270,6 +310,50 @@ const minutes = Math.max(1, Math.round((questions.length * examFormat[0].minutes
 
   .topic-links .topic-id {
     min-width: 0;
+  }
+
+  .visual-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin: 4px 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .visual-links a {
+    display: grid;
+    gap: 2px;
+    height: 100%;
+    padding: 12px 16px;
+    border: 1.5px dashed var(--stroke);
+    border-radius: var(--sketch);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform 0.15s;
+  }
+
+  .visual-links a:hover {
+    border-color: var(--accent);
+    border-style: solid;
+    transform: translateY(-2px) rotate(-0.5deg);
+  }
+
+  .visual-links strong {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+
+  .visual-links .muted {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .visual-topics {
+    margin-top: 4px;
+    color: var(--accent);
+    font-size: 0.95rem;
   }
 
   .status {

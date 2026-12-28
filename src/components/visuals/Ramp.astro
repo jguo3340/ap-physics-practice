@@ -1,0 +1,156 @@
+---
+// Interactive: a block on a ramp you can tilt, with static and kinetic friction.
+// Everything moving is drawn by src/scripts/visuals/ramp.ts.
+import FreeBody from './FreeBody.astro';
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="ramp" data-sim="ramp" aria-labelledby="ramp-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topics 2.2, 2.5, 2.7</span>
+    <h2 id="ramp-title">Block on a ramp</h2>
+    <p class="muted">
+      Tilt the ramp, pull the rope, or drag the block somewhere and let go. Static friction holds the block only
+      as long as it can supply what's needed. Past that, the block slips and kinetic friction takes over. Every
+      force is drawn where it acts, and again in the free-body diagram below.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <div class="stage3d" data-stage role="img" aria-label="A 3D block resting on a wooden ramp, with arrows for gravity, the normal force, friction, and a rope's pull">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="3d" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="side" aria-pressed="false">Side</button>
+        </div>
+        <p class="stage-hint">Drag the block, or a <span class="grip-dot"></span> to tilt or pull · drag anywhere else to turn</p>
+      </div>
+      <div class="transport">
+        <button type="button" class="button button-secondary" data-reset>Put it back</button>
+        <button type="button" class="button button-secondary small" data-speed>Speed 1×</button>
+      </div>
+
+      <div class="meter" data-meter>
+        <div class="meter-bar" aria-hidden="true">
+          <span class="meter-fill" data-meter-fill></span>
+          <span class="meter-mark kinetic" data-meter-kin></span>
+          <span class="meter-mark max" data-meter-max></span>
+        </div>
+        <ul class="meter-key">
+          <li class="need">friction needed to stay still <b data-out="need"></b></li>
+          <li class="max">most static friction can give, μ<sub>s</sub><i>F</i><sub>N</sub> <b data-out="limit"></b></li>
+          <li class="kinetic">kinetic friction, μ<sub>k</sub><i>F</i><sub>N</sub> <b data-out="kinetic"></b></li>
+        </ul>
+      </div>
+
+      <div class="beside">
+        <FreeBody of="the block" />
+        <figure class="graph-card">
+          <svg class="sim-svg ramp-graph" data-graph role="img" aria-label="Graph of the friction on the block against the ramp's angle"></svg>
+          <ul class="legend">
+            <li class="friction">friction on the block, if it starts at rest</li>
+            <li class="needed">friction needed to hold it still</li>
+            <li class="limit">most static friction can give</li>
+          </ul>
+        </figure>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts">
+        <div class="normal"><dt>normal force <i>F</i><sub>N</sub></dt><dd data-out="normal"></dd></div>
+        <div class="friction"><dt>friction <i>f</i></dt><dd data-out="friction"></dd></div>
+        <div><dt>acceleration <i>a</i></dt><dd data-out="accel"></dd></div>
+        <div><dt>speed <i>v</i></dt><dd data-out="speed"></dd></div>
+      </dl>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>Ramp and rope</legend>
+        <Slider name="angle" min={0} max={60} step={1} value={20} unit="°" digits={0}>ramp angle θ</Slider>
+        <Slider name="pull" min={-40} max={80} step={1} value={0} unit="N" digits={0}>rope pull <i>F</i><sub>T</sub> (+ is up the ramp)</Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Block</legend>
+        <Slider name="mass" min={1} max={8} step={0.5} value={4} unit="kg" digits={1}>mass <i>m</i></Slider>
+        <Slider name="mus" min={0} max={1} step={0.05} value={0.6} digits={2}>static coefficient μ<sub>s</sub></Slider>
+        <Slider name="muk" min={0} max={1} step={0.05} value={0.4} digits={2}>kinetic coefficient μ<sub>k</sub></Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Try a setup</legend>
+        <div class="chips">
+          <button type="button" class="chip" data-preset="15,0,4,0.6,0.4">Find where it slips</button>
+          <button type="button" class="chip" data-preset="0,15,4,0.5,0.3">Pull on a flat floor</button>
+          <button type="button" class="chip" data-preset="40,20,4,0.3,0.2">Hold it with the rope</button>
+          <button type="button" class="chip" data-preset="20,0,4,0.1,0.05">Icy ramp</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Show</legend>
+        <label class="check"><input type="checkbox" name="show-parts" /> <span>gravity split into parts along and into the ramp</span></label>
+      </fieldset>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Pick "Find where it slips" and tilt the ramp slowly. At what angle does the block start to slide?</summary>
+        <p>
+          At about 31°. It slips when the pull of gravity down the ramp, <i>mg</i> sin θ, gets bigger than the most
+          static friction can give, μ<sub>s</sub><i>mg</i> cos θ. That happens when tan θ = μ<sub>s</sub>, and
+          tan 31° ≈ 0.6.
+        </p>
+      </details>
+      <details>
+        <summary>Does a heavier block slip at a smaller angle? Change the mass and find out.</summary>
+        <p>
+          No. A heavier block is pulled down the ramp harder, but it also presses into the ramp harder, so the most
+          friction can give grows by the same factor. The mass cancels out of tan θ = μ<sub>s</sub>.
+        </p>
+      </details>
+      <details>
+        <summary>Before it slips, why isn't the friction always μ<sub>s</sub><i>F</i><sub>N</sub>?</summary>
+        <p>
+          Because μ<sub>s</sub><i>F</i><sub>N</sub> is only the most static friction can give. Static friction gives
+          exactly as much as it takes to keep the block still, which can be anything from zero up to that limit.
+          Watch the green bar: it grows as you tilt, until it hits the mark.
+        </p>
+      </details>
+      <details>
+        <summary>Once the block slides, lower the angle a little. Does it stop right away?</summary>
+        <p>
+          Not always. Kinetic friction (μ<sub>k</sub> = 0.4) is weaker than the most static friction could give
+          (μ<sub>s</sub> = 0.6). Between about 22° and 31° a block that is still stays still, but a block that is
+          already sliding keeps going. It takes more force to start something sliding than to keep it sliding.
+        </p>
+      </details>
+      <details>
+        <summary>Pull the rope up the ramp, little by little. Which way does friction point?</summary>
+        <p>
+          It depends on the pull. While the rope pulls less than <i>mg</i> sin θ, the block tends to slide down, so
+          friction points up the ramp. At exactly <i>mg</i> sin θ, no friction is needed. Pull harder and the block
+          tends to slide up, so friction flips and points down the ramp. Friction always opposes the way the
+          surfaces would slide.
+        </p>
+      </details>
+      <details>
+        <summary>Compare <i>F</i><sub>N</sub> with <i>F</i><sub>g</sub> on a flat floor and on a ramp.</summary>
+        <p>
+          On a flat floor, <i>F</i><sub>N</sub> = <i>mg</i>. On a ramp, <i>F</i><sub>N</sub> = <i>mg</i> cos θ, which
+          is smaller: the ramp only has to hold up the part of gravity that pushes into it. Turn on "gravity split
+          into parts" to see that part.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpRamp } from '../../scripts/visuals/ramp';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="ramp"]').forEach(setUpRamp);
+</script>

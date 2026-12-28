@@ -1,0 +1,119 @@
+---
+// Interactive: a Ferris wheel at a steady speed, with a rider sitting on a scale.
+// Everything moving is drawn by src/scripts/visuals/wheel.ts.
+import FreeBody from './FreeBody.astro';
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="ferris-wheel" data-sim="wheel" aria-labelledby="wheel-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topic 2.9</span>
+    <h2 id="wheel-title">Ferris wheel</h2>
+    <p class="muted">
+      A rider sits on a bathroom scale in the orange cabin while the wheel turns at a steady speed. The scale reads
+      how hard the seat pushes up, which is what the rider feels as their weight. Turn the wheel, or drag the
+      cabin anywhere around it, and watch the reading change.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <div class="stage3d" data-stage role="img" aria-label="A 3D Ferris wheel with eight cabins; one orange cabin carries a rider sitting on a scale, with force arrows">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="3d" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="front" aria-pressed="false">Front</button>
+        </div>
+        <p class="stage-hint">Drag the orange cabin around the wheel · drag anywhere else to turn</p>
+      </div>
+      <div class="transport">
+        <button type="button" class="button button-primary" data-play aria-pressed="false">▶ Turn</button>
+        <button type="button" class="button button-secondary small" data-place="0">Bottom</button>
+        <button type="button" class="button button-secondary small" data-place="90">Side</button>
+        <button type="button" class="button button-secondary small" data-place="180">Top</button>
+      </div>
+
+      <div class="beside">
+        <FreeBody of="the rider" />
+        <figure class="graph-card">
+          <svg class="sim-svg" data-graph role="img" aria-label="Graph of the scale's reading around the wheel: highest at the bottom, lowest at the top"></svg>
+          <ul class="legend">
+            <li class="normal">what the scale reads, <i>F</i><sub>N</sub></li>
+            <li class="gravity">the rider's true weight, <i>mg</i></li>
+          </ul>
+        </figure>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts odd">
+        <div class="normal"><dt>scale reads <i>F</i><sub>N</sub></dt><dd data-out="reading"></dd></div>
+        <div class="gravity"><dt>true weight <i>mg</i></dt><dd data-out="weight"></dd></div>
+        <div><dt>feels this heavy</dt><dd data-out="feels"></dd></div>
+        <div><dt>acceleration <i>v</i>²/<i>R</i></dt><dd data-out="accel"></dd></div>
+        <div><dt>time for one turn</dt><dd data-out="period"></dd></div>
+      </dl>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>Wheel and rider</legend>
+        <Slider name="speed" min={0} max={12} step={0.5} value={6} unit="m/s" digits={1}>speed of the cabins <i>v</i></Slider>
+        <Slider name="radius" min={8} max={30} step={1} value={12} unit="m" digits={0}>radius of the wheel <i>R</i></Slider>
+        <Slider name="mass" min={30} max={100} step={5} value={60} unit="kg" digits={0}>rider's mass <i>m</i></Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Show</legend>
+        <label class="check"><input type="checkbox" name="show-accel" checked /> <span>the rider's acceleration <i>a</i> (dashed), toward the hub</span></label>
+      </fieldset>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Where on the ride does the rider feel heaviest? Lightest? Why?</summary>
+        <p>
+          Heaviest at the bottom, lightest at the top. At the bottom the acceleration points up, so the seat must push
+          up harder than gravity pulls down: <i>F</i><sub>N</sub> = <i>mg</i> + <i>mv</i>²/<i>R</i>. At the top the
+          acceleration points down, and gravity does part of the turning, so <i>F</i><sub>N</sub> = <i>mg</i> − <i>mv</i>²/<i>R</i>.
+        </p>
+      </details>
+      <details>
+        <summary>Does the rider's real weight change during the ride?</summary>
+        <p>
+          No. Gravity, <i>mg</i>, is the same everywhere on the wheel (the red arrow never changes). Only the seat's
+          push changes, and that's what a scale, or your body, feels as "weight".
+        </p>
+      </details>
+      <details>
+        <summary>Go to the top. How fast must the wheel turn for the rider to feel weightless?</summary>
+        <p>
+          When <i>mv</i>²/<i>R</i> = <i>mg</i>, so <i>v</i> = √(<i>gR</i>). For <i>R</i> = 12 m that's about 10.8 m/s.
+          Then gravity alone supplies exactly the pull needed to turn, and the seat doesn't have to push at all. Any
+          faster and the lap bar has to hold the rider in.
+        </p>
+      </details>
+      <details>
+        <summary>At the side of the wheel, which force turns the rider?</summary>
+        <p>
+          The acceleration points sideways, toward the hub, so some force must push sideways: the seat's friction (or
+          the cabin wall). Up and down, nothing accelerates there, so the seat pushes up with exactly <i>mg</i>, and
+          the scale reads the true weight.
+        </p>
+      </details>
+      <details>
+        <summary>Does a heavier rider feel the same fraction of their weight at the top?</summary>
+        <p>
+          Yes. Every force scales with the mass, so "feels this heavy" depends only on <i>v</i>²/(<i>gR</i>). Change the
+          mass and the fraction stays put, though the scale's reading in newtons changes.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpWheel } from '../../scripts/visuals/wheel';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="wheel"]').forEach(setUpWheel);
+</script>

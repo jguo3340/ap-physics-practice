@@ -1,0 +1,1278 @@
+/* Shared look for the interactive visuals (src/components/visuals).
+   Forces in Unit 2 use: gravity = red (--highlight), normal = blue (--accent),
+   friction = green (--force-green), tension / spring / push = purple
+   (--force-purple), net force = the writing color (--text). */
+
+:root {
+  --force-purple: #7b3fe4;
+  --grip: #f08c00;
+}
+
+:root[data-mode='dark'] {
+  --force-purple: #d2b8ff;
+  --grip: #ffa94d;
+}
+
+/* In Unit 1 (motion), colors mean:
+     position  = the board's writing color (--text)
+     velocity  = blue marker / chalk       (--accent)
+     acceleration = red marker / pink chalk (--highlight)
+     displacement and area = green marker / yellow chalk (--force-green) */
+
+.sim {
+  min-width: 0;
+  padding: 24px;
+  scroll-margin-top: 80px;
+}
+
+.sim-head {
+  margin-bottom: 16px;
+}
+
+.sim-head p {
+  max-width: 46em;
+  margin: 0;
+}
+
+.sim-topics {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.sim-layout {
+  display: grid;
+  gap: 20px;
+}
+
+/* On wide screens the controls sit in a column on the right, and the "Try this"
+   questions go under the picture. On phones everything stacks in reading order. */
+@media (min-width: 960px) {
+  .sim-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'stage side'
+      'try side';
+    align-items: start;
+  }
+
+  .sim-stage {
+    grid-area: stage;
+  }
+
+  .sim-side {
+    grid-area: side;
+  }
+
+  .sim-layout > .try {
+    grid-area: try;
+  }
+}
+
+.sim-stage {
+  min-width: 0;
+}
+
+.sim-svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* Play, reset, speed, and the time scrubber, in one row under the picture. */
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+.transport .button {
+  padding: 0.35em 0.9em;
+}
+
+.transport .button.small {
+  font-size: 0.95rem;
+}
+
+.scrub {
+  flex: 1 1 160px;
+  display: flex;
+}
+
+.scrub input {
+  width: 100%;
+}
+
+.sim input[type='range'] {
+  accent-color: var(--accent);
+  height: 28px;
+  cursor: pointer;
+}
+
+.sim-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed color-mix(in srgb, var(--stroke) 55%, transparent);
+  border-radius: var(--sketch);
+}
+
+.readouts.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.readouts dt {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+.readouts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readouts.three dd {
+  font-size: 1.08rem;
+}
+
+.readouts .v dd {
+  color: var(--accent);
+}
+
+.readouts .a dd {
+  color: var(--highlight);
+}
+
+.readouts .g dd {
+  color: var(--force-green);
+}
+
+.sim-status {
+  min-height: 3.1em;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.controls {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.slider label {
+  font-size: 1rem;
+}
+
+.slider output {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 2px 12px;
+  border: 1.5px dashed var(--stroke);
+  border-radius: var(--sketch-sm);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  border-style: solid;
+  color: var(--accent);
+}
+
+.check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 1rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.check input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transform: translateY(2px);
+}
+
+/* "Try this" questions, with the answer hidden until opened. */
+.try {
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 2px dashed var(--border);
+}
+
+.try h3 {
+  font-size: 1.3rem;
+}
+
+.try details {
+  padding: 6px 0;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+.try details:last-child {
+  border-bottom: 0;
+}
+
+.try summary {
+  cursor: pointer;
+  font-size: 1.08rem;
+}
+
+.try summary:hover {
+  color: var(--accent);
+}
+
+.try details p {
+  max-width: 48em;
+  margin: 6px 0 4px 18px;
+  color: var(--text-muted);
+}
+
+/* ---- 3D scenes (src/scripts/visuals/scene3d.ts) --------------------------- */
+
+.stage3d {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sketch);
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--surface-2) 70%, transparent), transparent 75%);
+  border: 2px solid color-mix(in srgb, var(--stroke) 35%, transparent);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage3d.turning,
+.stage3d.dragging {
+  cursor: grabbing;
+}
+
+.stage3d.over-handle {
+  cursor: pointer;
+}
+
+.stage-canvas {
+  display: block;
+  touch-action: none;
+}
+
+.stage-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.label3d {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text);
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 6px var(--bg);
+}
+
+.label3d.tick {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.label3d.big {
+  font-size: 22px;
+}
+
+.label3d.v {
+  color: var(--accent);
+}
+
+.label3d.a {
+  color: var(--highlight);
+}
+
+.label3d.g {
+  color: var(--force-green);
+}
+
+.label3d.p {
+  color: var(--force-purple);
+}
+
+.label3d.pill {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  text-shadow: none;
+}
+
+.label3d.note {
+  font-size: 14px;
+}
+
+.label3d sub {
+  font-size: 0.72em;
+}
+
+/* Camera buttons in the corner of a 3D scene. */
+.view-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.view-button {
+  padding: 2px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--stroke) 50%, transparent);
+  border-radius: var(--sketch-sm);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.view-button:hover,
+.view-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stage-hint {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 2;
+  margin: 0;
+  max-width: calc(100% - 150px);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.25;
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--bg);
+  transition: opacity 0.6s;
+}
+
+.stage3d.touched .stage-hint {
+  opacity: 0;
+}
+
+/* The orange ball that marks something you can drag. */
+.grip-dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--grip);
+  vertical-align: -0.05em;
+}
+
+.sim-svg.graphs {
+  margin-top: 4px;
+  cursor: ew-resize;
+}
+
+/* ---- Inside the drawings ------------------------------------------------- */
+
+/* Notes written over lines get a thin outline in the board color, so they stay readable. */
+.sim-svg .tangent-label,
+.sim-svg .area-label,
+.sim-svg .turn text,
+.sim-svg .wall text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.sim-svg text {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  fill: var(--text);
+  stroke: none;
+}
+
+.sim-svg .tick-label {
+  font-size: 14px;
+  fill: var(--text-muted);
+}
+
+.sim-svg .axis-label {
+  font-size: 15px;
+  fill: var(--text-muted);
+}
+
+.sim-svg .grid path {
+  fill: none;
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.sim-svg .frame {
+  fill: none;
+  stroke: var(--grid-major);
+  stroke-width: 1.5;
+}
+
+.sim-svg .zero {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+
+.sim-svg .panel-title {
+  font-size: 16px;
+}
+
+.sim-svg .curve {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sim-svg .curve.ahead {
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  opacity: 0.55;
+}
+
+.sim-svg .curve.x,
+.sim-svg .curve-dot.x {
+  stroke: var(--text);
+}
+
+.sim-svg .curve.v,
+.sim-svg .curve-dot.v {
+  stroke: var(--accent);
+}
+
+.sim-svg .curve.a,
+.sim-svg .curve-dot.a {
+  stroke: var(--highlight);
+}
+
+.sim-svg .panel-title.x {
+  fill: var(--text);
+}
+
+.sim-svg .panel-title.v {
+  fill: var(--accent);
+}
+
+.sim-svg .panel-title.a {
+  fill: var(--highlight);
+}
+
+.sim-svg .curve-dot {
+  fill: var(--bg);
+  stroke-width: 3;
+}
+
+.sim-svg .cursor {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.sim-svg .tangent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-dasharray: 9 5;
+}
+
+.sim-svg .tangent-label {
+  fill: var(--accent);
+  font-size: 15px;
+}
+
+.sim-svg .area {
+  fill: color-mix(in srgb, var(--force-green) 22%, transparent);
+  stroke: none;
+}
+
+.sim-svg .area-label {
+  fill: var(--force-green);
+  font-size: 15px;
+}
+
+.sim-svg .turn circle {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+  stroke-dasharray: 3 3;
+}
+
+.sim-svg .turn text {
+  font-size: 14px;
+}
+
+.sim-svg .wall path {
+  fill: none;
+  stroke: var(--highlight);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
+.sim-svg .wall text {
+  font-size: 14px;
+  fill: var(--highlight);
+}
+
+@media (max-width: 600px) {
+  .sim {
+    padding: 20px 14px;
+  }
+
+  .readouts dd {
+    font-size: 1.15rem;
+  }
+}
+
+/* ---- Projectile launcher ------------------------------------------------ */
+
+.sim-summary {
+  margin: 4px 0 0;
+  color: var(--force-green);
+  font-size: 1.05rem;
+}
+
+.chip.clear {
+  justify-self: start;
+  margin-top: 2px;
+  font-size: 0.95rem;
+}
+
+/* ---- Boat crossing a river ---------------------------------------------- */
+
+.frame-switch {
+  margin-top: 4px;
+}
+
+/* Two choices drawn as one box split in the middle. */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.segmented label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border: 2px solid color-mix(in srgb, var(--stroke) 55%, transparent);
+  border-radius: var(--sketch-sm);
+  font-size: 1.02rem;
+  cursor: pointer;
+}
+
+.segmented label:has(input:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.segmented input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+/* A key for the arrow colors, under the river. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.98rem;
+}
+
+.legend li::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  margin-right: 6px;
+  border-top: 3px solid currentColor;
+  vertical-align: middle;
+}
+
+.legend .v {
+  color: var(--accent);
+}
+
+.legend .g {
+  color: var(--force-green);
+}
+
+.legend .x {
+  color: var(--text);
+}
+
+/* ---- Free-body diagram card (src/scripts/visuals/fbd.ts) ----------------- */
+
+.fbd-card {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 2px solid color-mix(in srgb, var(--stroke) 45%, transparent);
+  border-radius: var(--sketch);
+}
+
+.fbd-card figcaption {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.fbd-card figcaption .muted {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+.fbd-svg {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  margin: 0 auto;
+}
+
+.fbd-svg text {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.fbd-svg .sub {
+  font-size: 0.72em;
+  font-style: normal;
+}
+
+.fbd-axis {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+
+.fbd-dot {
+  fill: var(--text);
+}
+
+.fbd-arrow {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fbd-arrow.internal {
+  stroke-dasharray: 4 5;
+  opacity: 0.45;
+}
+
+.fbd-arrow.gravity,
+.fbd-list .gravity::before {
+  stroke: var(--highlight);
+  background: var(--highlight);
+}
+
+.fbd-arrow.normal,
+.fbd-list .normal::before {
+  stroke: var(--accent);
+  background: var(--accent);
+}
+
+.fbd-arrow.friction,
+.fbd-list .friction::before {
+  stroke: var(--force-green);
+  background: var(--force-green);
+}
+
+.fbd-arrow.pull,
+.fbd-list .pull::before {
+  stroke: var(--force-purple);
+  background: var(--force-purple);
+}
+
+.fbd-label.gravity {
+  fill: var(--highlight);
+}
+
+.fbd-label.normal {
+  fill: var(--accent);
+}
+
+.fbd-label.friction {
+  fill: var(--force-green);
+}
+
+.fbd-label.pull {
+  fill: var(--force-purple);
+}
+
+.fbd-list {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.fbd-list li::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
+.fbd-list li.internal {
+  opacity: 0.6;
+}
+
+.fbd-list sub {
+  font-size: 0.72em;
+}
+
+.fbd-name {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.fbd-net {
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1.5px dashed var(--border);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* ---- Unit 2 (forces): shared pieces -------------------------------------- */
+
+.readouts .gravity dd {
+  color: var(--highlight);
+}
+
+.readouts .normal dd {
+  color: var(--accent);
+}
+
+.readouts .friction dd {
+  color: var(--force-green);
+}
+
+.readouts .pull dd {
+  color: var(--force-purple);
+}
+
+.readouts dd small {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.72em;
+  color: var(--text-muted);
+}
+
+/* The free-body diagram and a graph, side by side under the 3D picture when
+   there is room, stacked when there isn't. */
+.beside {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+@media (min-width: 720px) {
+  .beside {
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1159px) {
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.graph-card {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Legend entries in the force colors; a dashed line means "dashed on the graph". */
+.legend .friction {
+  color: var(--force-green);
+}
+
+.legend .needed {
+  color: var(--text-muted);
+}
+
+.legend .needed::before {
+  border-top-style: dashed;
+}
+
+.legend .limit {
+  color: var(--force-green);
+}
+
+.legend .limit::before {
+  border-top-style: dotted;
+  border-top-width: 3px;
+}
+
+.legend .pull {
+  color: var(--force-purple);
+}
+
+.legend .gravity {
+  color: var(--highlight);
+}
+
+.legend .normal {
+  color: var(--accent);
+}
+
+/* Graph curves in the force colors. */
+.sim-svg .curve.friction,
+.sim-svg .curve-dot.friction {
+  stroke: var(--force-green);
+}
+
+.sim-svg .curve.limit {
+  stroke: var(--force-green);
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+.sim-svg .curve.needed {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.sim-svg .curve.pull,
+.sim-svg .curve-dot.pull {
+  stroke: var(--force-purple);
+}
+
+.sim-svg .curve.gravity,
+.sim-svg .curve-dot.gravity {
+  stroke: var(--highlight);
+}
+
+.sim-svg .slip-line {
+  fill: none;
+  stroke: var(--highlight);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.sim-svg .slip-label {
+  fill: var(--highlight);
+  font-size: 14px;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.sim-svg .graph-dot {
+  fill: var(--force-green);
+  stroke: var(--bg);
+  stroke-width: 2.5;
+}
+
+.sim-svg .graph-dot.kinetic {
+  fill: var(--bg);
+  stroke: var(--force-green);
+  stroke-width: 3;
+}
+
+.ramp-graph {
+  cursor: ew-resize;
+}
+
+/* ---- Block on a ramp: the friction meter --------------------------------- */
+
+.meter {
+  margin-top: 2px;
+}
+
+.meter-bar {
+  position: relative;
+  height: 18px;
+  border: 2px solid color-mix(in srgb, var(--stroke) 55%, transparent);
+  border-radius: 9px;
+  overflow: visible;
+}
+
+.meter-fill {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  max-width: calc(100% - 4px);
+  border-radius: 6px;
+  background: var(--force-green);
+  transition: background-color 0.2s;
+}
+
+.meter.slips .meter-fill {
+  background: var(--highlight);
+}
+
+.meter-mark {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 0;
+  border-left: 3px solid var(--text);
+  transform: translateX(-1.5px);
+}
+
+.meter-mark.kinetic {
+  border-left: 3px dotted var(--text-muted);
+}
+
+.meter-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.98rem;
+}
+
+.meter-key li::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border-radius: 3px;
+}
+
+.meter-key .need::before {
+  background: var(--force-green);
+}
+
+.meter.slips .meter-key .need::before {
+  background: var(--highlight);
+}
+
+.meter-key .max::before {
+  width: 0;
+  height: 16px;
+  border-left: 3px solid var(--text);
+  border-radius: 0;
+  margin-left: 4px;
+  margin-right: 8px;
+}
+
+.meter-key .kinetic::before {
+  width: 0;
+  height: 16px;
+  border-left: 3px dotted var(--text-muted);
+  border-radius: 0;
+  margin-left: 4px;
+  margin-right: 8px;
+}
+
+.meter-key b {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.fbd-axes {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.fbd-axes:empty {
+  display: none;
+}
+
+.fbd-list b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Two blocks and a pulley ---------------------------------------------- */
+
+.fbd-two {
+  margin-top: 14px;
+}
+
+.fbd-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fbd-panel {
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: var(--sketch-sm);
+  border: 2px dashed var(--accent);
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+/* A block that isn't in the chosen system is still shown, but faded. */
+.fbd-panel.outside {
+  border-color: transparent;
+  opacity: 0.45;
+}
+
+.fbd-title {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.fbd-law {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.graph-card + .graph-card,
+.fbd-card + .graph-card {
+  margin-top: 14px;
+}
+
+.label3d.faded {
+  opacity: 0.45;
+}
+
+.label3d.weight-label {
+  font-size: 0.85rem;
+}
+
+.sim-svg .weight-line {
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.sim-svg .graph-dot.pull-dot {
+  fill: var(--force-purple);
+}
+
+.sim-svg .graph-dot.weight-dot {
+  fill: var(--highlight);
+}
+
+/* Your hand's force is orange, like the grips you drag. */
+.label3d.h {
+  color: var(--grip);
+}
+
+.fbd-arrow.applied,
+.fbd-list .applied::before {
+  stroke: var(--grip);
+  background: var(--grip);
+}
+
+.fbd-label.applied {
+  fill: var(--grip);
+}
+
+.readouts .applied dd {
+  color: var(--grip);
+}
+
+/* ---- Spring scale ------------------------------------------------------- */
+
+.sim-svg .fit-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.legend .fit {
+  color: var(--text);
+}
+
+.legend .fit::before {
+  border-top-style: dotted;
+}
+
+.fit-text,
+.reveal {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.reveal:empty {
+  display: none;
+}
+
+.small-note {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Puck on a string --------------------------------------------------- */
+
+.sim-svg .double-guide {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.sim-svg .graph-dot.ghost-dot {
+  fill: var(--bg);
+  stroke: var(--force-purple);
+  stroke-width: 2.5;
+}
+
+.sim-svg .guide-label {
+  fill: var(--text-muted);
+}
+
+/* ---- Ferris wheel ------------------------------------------------------- */
+
+.sim-svg .curve.normal-curve {
+  stroke: var(--accent);
+}
+
+.sim-svg .graph-dot.normal-dot {
+  fill: var(--accent);
+}
+
+/* An odd number of readings: the last one gets the whole row. */
+.readouts.odd > div:last-child {
+  grid-column: 1 / -1;
+}
+
+/* ---- Gravity between two bodies ----------------------------------------- */
+
+.sim-law {
+  margin: 8px 0 0;
+  font-size: 1.02rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.readouts .wide {
+  grid-column: 1 / -1;
+}
+
+.sim-svg .graph-dot.gravity-ghost {
+  stroke: var(--highlight);
+}
+
+/* One reading per row: a label on the left, the number on the right. */
+.readouts.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.readouts.single > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.readouts.single dd {
+  font-size: 1.12rem;
+}
+
+/* On phones, two free-body diagrams side by side get too small: stack them. */
+@media (max-width: 560px) {
+  .fbd-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .label3d.weight-label {
+    font-size: 0.68rem;
+  }
+}

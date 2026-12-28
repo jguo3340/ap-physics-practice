@@ -1,0 +1,115 @@
+---
+// Interactive: a puck going around in a circle on a string, until you cut it.
+// Everything moving is drawn by src/scripts/visuals/circle.ts.
+import FreeBody from './FreeBody.astro';
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="circle" data-sim="circle" aria-labelledby="circle-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topics 2.4, 2.9</span>
+    <h2 id="circle-title">Puck on a string</h2>
+    <p class="muted">
+      A puck slides around a frictionless air table, tied to a peg. The string's pull points at the center, at
+      right angles to the velocity, so it turns the puck without changing its speed. Drag the puck to change the
+      radius, drag its velocity arrow to change the speed, and then cut the string.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <div class="stage3d" data-stage role="img" aria-label="A 3D puck circling a peg on a round air table, tied by a string, with arrows for its velocity and the string's pull">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="side" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="above" aria-pressed="false">From above</button>
+        </div>
+        <p class="stage-hint">Drag the puck or the <span class="grip-dot"></span> · drag anywhere else to turn</p>
+      </div>
+      <div class="transport">
+        <button type="button" class="button button-primary" data-play aria-pressed="false">▶ Spin</button>
+        <button type="button" class="button button-secondary" data-cut>✂ Cut the string</button>
+        <button type="button" class="button button-secondary small" data-reset>Reset</button>
+      </div>
+
+      <div class="beside">
+        <FreeBody of="the puck, on the right side of the circle" />
+        <figure class="graph-card">
+          <svg class="sim-svg" data-graph role="img" aria-label="Graph of the tension needed against the puck's speed: a parabola"></svg>
+        </figure>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts">
+        <div><dt>speed <i>v</i></dt><dd data-out="speed"></dd></div>
+        <div><dt>time for one lap</dt><dd data-out="period"></dd></div>
+        <div><dt>acceleration <i>v</i>²/<i>r</i></dt><dd data-out="accel"></dd></div>
+        <div class="pull"><dt>tension <i>F</i><sub>T</sub></dt><dd data-out="tension"></dd></div>
+      </dl>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>Puck</legend>
+        <Slider name="radius" min={0.6} max={2.2} step={0.1} value={1.5} unit="m" digits={1}>radius <i>r</i></Slider>
+        <Slider name="speed" min={0.5} max={6} step={0.1} value={2.5} unit="m/s" digits={1}>speed <i>v</i></Slider>
+        <Slider name="mass" min={0.2} max={2} step={0.1} value={0.5} unit="kg" digits={1}>mass <i>m</i></Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Show</legend>
+        <label class="check"><input type="checkbox" name="show-velocity" checked /> <span>velocity <i>v</i></span></label>
+        <label class="check"><input type="checkbox" name="show-accel" /> <span>acceleration <i>a</i>, toward the center</span></label>
+        <label class="check"><input type="checkbox" name="show-trail" checked /> <span>the path it leaves behind</span></label>
+      </fieldset>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Spin, then cut the string. Which way does the puck go?</summary>
+        <p>
+          Straight along the tangent, the way it was moving at that instant, and in a straight line from then on. It
+          doesn't fly straight outward, and it doesn't keep curving. With no sideways force there's nothing to change
+          its velocity: that's Newton's first law.
+        </p>
+      </details>
+      <details>
+        <summary>Double the speed. What happens to the tension?</summary>
+        <p>
+          It goes up four times, because <i>F</i><sub>T</sub> = <i>mv</i>²/<i>r</i> depends on the speed squared.
+          The graph shows it: the curve is a parabola.
+        </p>
+      </details>
+      <details>
+        <summary>Keep the speed the same and double the radius. What happens to the tension?</summary>
+        <p>
+          It halves. A wider circle turns more gently, so a smaller pull is enough. (The time for one lap doubles,
+          though.)
+        </p>
+      </details>
+      <details>
+        <summary>Is there an outward "centrifugal" force on the puck? Look at the free-body diagram.</summary>
+        <p>
+          No. The only forces are gravity, the table pushing up, and the string pulling in. The net force points
+          toward the center. The outward "pull" you feel when you swing something is really your hand pulling it
+          inward, while the object tries to keep going straight.
+        </p>
+      </details>
+      <details>
+        <summary>The string pulls on the puck the whole time. Why doesn't the puck speed up?</summary>
+        <p>
+          The pull is always at right angles to the velocity. A force along the motion changes the speed; a force at
+          right angles changes only the direction. That's why a force of constant size that's always sideways makes
+          a circle.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpCircle } from '../../scripts/visuals/circle';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="circle"]').forEach(setUpCircle);
+</script>
