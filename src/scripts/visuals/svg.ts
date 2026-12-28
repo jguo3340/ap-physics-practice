@@ -169,3 +169,10 @@ export function snap(value: number, input: HTMLInputElement) {
   const snapped = Math.round((value - min) / step) * step + min;
   return Number(Math.min(Math.max(snapped, min), max).toFixed(6));
 }
+
+/** A round step for axis ticks (1, 2, 2.5, 5, 10, 20, ...) at least as big as `rough`. */
+export function niceStep(rough: number) {
+  const power = Math.pow(10, Math.floor(Math.log10(Math.max(rough, 1e-6))));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * power >= rough) return m * power;
+  return 10 * power;
+}

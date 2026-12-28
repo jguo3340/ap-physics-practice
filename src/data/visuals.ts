@@ -33,6 +33,44 @@ export const visualsByUnit: Record<number, Visual[]> = {
       topics: ['1.4', '1.5'],
     },
   ],
+  2: [
+    {
+      id: 'ramp',
+      title: 'Block on a ramp',
+      blurb: 'Tilt a ramp and pull a rope until static friction lets go, with a free-body diagram that updates as you drag.',
+      topics: ['2.2', '2.5', '2.7'],
+    },
+    {
+      id: 'pulley',
+      title: 'Two blocks and a pulley',
+      blurb: 'Stack weights on two blocks tied over a pulley, and choose the system to see which forces count.',
+      topics: ['2.1', '2.3', '2.5'],
+    },
+    {
+      id: 'spring',
+      title: 'Spring scale',
+      blurb: 'Hang weights on a spring, pull it and let it bounce, and plot force against stretch to find k.',
+      topics: ['2.8'],
+    },
+    {
+      id: 'circle',
+      title: 'Puck on a string',
+      blurb: 'Swing a puck in a circle, change the radius and speed by dragging, then cut the string.',
+      topics: ['2.4', '2.9'],
+    },
+    {
+      id: 'ferris-wheel',
+      title: 'Ferris wheel',
+      blurb: 'Ride a Ferris wheel sitting on a scale, and see why you feel lighter at the top and heavier at the bottom.',
+      topics: ['2.9'],
+    },
+    {
+      id: 'gravity',
+      title: 'Gravity between two bodies',
+      blurb: 'Drag a planet and a moon apart and watch their equal and opposite pulls fall off as 1/r².',
+      topics: ['2.3', '2.6'],
+    },
+  ],
 };
 
 export function getUnitVisuals(unitNumber: number): Visual[] {

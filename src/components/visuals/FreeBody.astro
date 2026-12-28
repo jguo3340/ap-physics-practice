@@ -1,0 +1,18 @@
+---
+// The free-body diagram card that sits beside a 3D scene. It is filled in by
+// src/scripts/visuals/fbd.ts.
+interface Props {
+  /** What the diagram is of, e.g. "the block" */
+  of: string;
+}
+
+const { of } = Astro.props;
+---
+
+<figure class="fbd-card" data-fbd>
+  <figcaption>Free-body diagram <span class="muted" data-fbd-of>of {of}</span></figcaption>
+  <svg class="fbd-svg" role="img" aria-label={`Free-body diagram of ${of}`}></svg>
+  <p class="fbd-axes" data-axes></p>
+  <ul class="fbd-list"></ul>
+  <p class="fbd-net" data-net></p>
+</figure>

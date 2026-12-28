@@ -1,0 +1,155 @@
+---
+// Interactive: a block on a table tied over a pulley to a hanging block.
+// Everything moving is drawn by src/scripts/visuals/pulley.ts.
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="pulley" data-sim="pulley" aria-labelledby="pulley-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topics 2.1, 2.3, 2.5</span>
+    <h2 id="pulley-title">Two blocks and a pulley</h2>
+    <p class="muted">
+      Drag weights from the tray onto either block, then let go. Choose what counts as "the system": one block, or
+      both together. Forces from outside the system move it; forces inside it come in equal and opposite pairs and
+      cancel.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <div class="stage3d" data-stage role="img" aria-label="A 3D block on a table, tied by a string over a pulley to a hanging block, with weights in a tray">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="3d" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="side" aria-pressed="false">Side</button>
+        </div>
+        <p class="stage-hint">Drag a weight onto a block, or click it · drag anywhere else to turn</p>
+      </div>
+      <div class="transport">
+        <button type="button" class="button button-primary" data-play aria-pressed="false">▶ Release</button>
+        <button type="button" class="button button-secondary" data-reset>Reset</button>
+        <button type="button" class="button button-secondary small" data-speed>Speed 1×</button>
+      </div>
+
+      <figure class="fbd-card fbd-two">
+        <figcaption>Free-body diagrams <span class="muted" data-fbd-of></span></figcaption>
+        <div class="fbd-pair">
+          <div class="fbd-panel" data-fbd="one">
+            <p class="fbd-title">Block 1, on the table</p>
+            <svg class="fbd-svg" role="img" aria-label="Free-body diagram of block 1"></svg>
+            <ul class="fbd-list"></ul>
+            <p class="fbd-net" data-net></p>
+          </div>
+          <div class="fbd-panel" data-fbd="two">
+            <p class="fbd-title">Block 2, hanging</p>
+            <svg class="fbd-svg" role="img" aria-label="Free-body diagram of block 2"></svg>
+            <ul class="fbd-list"></ul>
+            <p class="fbd-net" data-net></p>
+          </div>
+        </div>
+        <p class="fbd-law" data-law aria-live="polite"></p>
+      </figure>
+
+      <figure class="graph-card">
+        <svg class="sim-svg" data-graph role="img" aria-label="Graph of the string's tension against the hanging mass, next to the hanging block's weight"></svg>
+        <ul class="legend">
+          <li class="pull">tension in the string, <i>F</i><sub>T</sub></li>
+          <li class="gravity">weight of the hanging block, <i>m</i><sub>2</sub><i>g</i></li>
+        </ul>
+      </figure>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts">
+        <div><dt>block 1, with weights</dt><dd data-out="m1"></dd></div>
+        <div><dt>block 2, with weights</dt><dd data-out="m2"></dd></div>
+        <div><dt>acceleration <i>a</i></dt><dd data-out="accel"></dd></div>
+        <div><dt>speed <i>v</i></dt><dd data-out="speed"></dd></div>
+        <div class="pull"><dt>tension <i>F</i><sub>T</sub></dt><dd data-out="tension"></dd></div>
+        <div class="friction"><dt>friction <i>f</i></dt><dd data-out="friction"></dd></div>
+      </dl>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>The system is</legend>
+        <div class="segmented">
+          <label><input type="radio" name="system" value="one" /> block 1</label>
+          <label><input type="radio" name="system" value="two" /> block 2</label>
+          <label><input type="radio" name="system" value="both" checked /> both blocks</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Blocks</legend>
+        <Slider name="m1" min={0.5} max={5} step={0.5} value={2} unit="kg" digits={1}>block 1's own mass <i>m</i><sub>1</sub></Slider>
+        <Slider name="m2" min={0.5} max={5} step={0.5} value={1} unit="kg" digits={1}>block 2's own mass <i>m</i><sub>2</sub></Slider>
+        <Slider name="mu" min={0} max={0.8} step={0.05} value={0.2} digits={2}>friction coefficient μ (table)</Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Try a setup</legend>
+        <div class="chips">
+          <button type="button" class="chip" data-preset="2,1,0">No friction</button>
+          <button type="button" class="chip" data-preset="4,1,0.4">Too much friction</button>
+          <button type="button" class="chip" data-preset="1,4,0.2">Heavy hanging block</button>
+          <button type="button" class="chip" data-preset="4,2,0.2">Double both</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Show</legend>
+        <label class="check"><input type="checkbox" name="show-partners" /> <span>Newton's third-law partners: the push and pull back on the table and the string</span></label>
+      </fieldset>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Pick "No friction" and release. Is the tension equal to the hanging block's weight?</summary>
+        <p>
+          No, it's less: 6.5 N instead of 9.8 N. If the string pulled up on the hanging block as hard as gravity
+          pulls down, the net force on it would be zero and it couldn't speed up. The graph shows the same thing:
+          the tension line stays under the weight line whenever the blocks move.
+        </p>
+      </details>
+      <details>
+        <summary>Choose "both blocks". Why does the tension drop out of the system's equation?</summary>
+        <p>
+          The string pulls block 1 forward and block 2 backward (up) with the same tension. Both pulls are inside
+          the system, so they cancel. Only outside forces are left: the hanging block's weight drives the system and
+          friction holds it back, (<i>m</i><sub>1</sub> + <i>m</i><sub>2</sub>)<i>a</i> = <i>m</i><sub>2</sub><i>g</i> − <i>f</i>.
+        </p>
+      </details>
+      <details>
+        <summary>Pick "Too much friction". How big is the friction, and why isn't it μ<i>m</i><sub>1</sub><i>g</i>?</summary>
+        <p>
+          It's 9.8 N, exactly the hanging block's weight. μ<i>m</i><sub>1</sub><i>g</i> = 15.7 N is only the most
+          static friction can give. Since nothing moves, the friction is just enough to balance the pull. Add weights
+          to block 2 until it moves: it starts once <i>m</i><sub>2</sub> is bigger than μ<i>m</i><sub>1</sub> = 1.6 kg.
+        </p>
+      </details>
+      <details>
+        <summary>Pick "Double both" and compare with the starting setup. What happens to the acceleration?</summary>
+        <p>
+          It stays the same, 1.96 m/s². Doubling every mass doubles the driving force and the friction, but also
+          doubles the mass that has to be sped up. The tension doubles, though.
+        </p>
+      </details>
+      <details>
+        <summary>Turn on the third-law partners. Is the normal force the partner of block 1's weight?</summary>
+        <p>
+          No. The partner of the table pushing up on block 1 is block 1 pushing down on the table. The partner of
+          Earth pulling block 1 down is block 1 pulling Earth up. Third-law partners always act on two different
+          objects, and they're always the same type of force. <i>F</i><sub>N</sub> and <i>F</i><sub>g</sub> act on
+          the same block, so they can't be partners, even when they happen to be equal.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpPulley } from '../../scripts/visuals/pulley';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="pulley"]').forEach(setUpPulley);
+</script>

@@ -1,0 +1,120 @@
+---
+// Interactive: weights on a spring, Hooke's law, and springs in a row or side by side.
+// Everything moving is drawn by src/scripts/visuals/spring.ts.
+import FreeBody from './FreeBody.astro';
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="spring" data-sim="spring" aria-labelledby="spring-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topic 2.8</span>
+    <h2 id="spring-title">Spring scale</h2>
+    <p class="muted">
+      Stack weights on the hanger and read the stretch off the ruler. Pull the hanger down and let go to watch it
+      bounce and settle. Record a point for each weight, and the graph turns into Hooke's law: force against
+      stretch is a straight line whose slope is the spring constant <i>k</i>.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <div class="stage3d" data-stage role="img" aria-label="A 3D spring hanging from a stand with a weight hanger, next to a ruler marked in centimeters">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="3d" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="side" aria-pressed="false">Side</button>
+        </div>
+        <p class="stage-hint">Drag a weight onto the hanger, or the <span class="grip-dot"></span> to pull · drag anywhere else to turn</p>
+      </div>
+      <div class="transport">
+        <button type="button" class="button button-primary" data-record>Record point</button>
+        <button type="button" class="button button-secondary small" data-clear>Clear points</button>
+      </div>
+
+      <div class="beside">
+        <FreeBody of="the hanger and its weights" />
+        <figure class="graph-card">
+          <svg class="sim-svg" data-graph role="img" aria-label="Graph of force against the spring's stretch, with your recorded points"></svg>
+          <ul class="legend">
+            <li class="pull">spring force, <i>k</i>Δ<i>x</i></li>
+            <li class="gravity">weight hanging, <i>mg</i></li>
+            <li class="fit">best line through your points</li>
+          </ul>
+          <p class="fit-text" data-fit></p>
+        </figure>
+      </div>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts">
+        <div><dt>mass hanging <i>m</i></dt><dd data-out="mass"></dd></div>
+        <div><dt>stretch Δ<i>x</i></dt><dd data-out="stretch"></dd></div>
+        <div class="pull"><dt>spring force <i>F</i><sub>s</sub></dt><dd data-out="spring"></dd></div>
+        <div class="gravity"><dt>weight <i>mg</i></dt><dd data-out="weight"></dd></div>
+      </dl>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>Springs</legend>
+        <div class="segmented">
+          <label><input type="radio" name="layout" value="one" checked /> one</label>
+          <label><input type="radio" name="layout" value="series" /> two in a row</label>
+          <label><input type="radio" name="layout" value="parallel" /> two side by side</label>
+        </div>
+        <Slider name="k" min={25} max={80} step={5} value={40} unit="N/m" digits={0}>each spring's constant <i>k</i></Slider>
+        <label class="check"><input type="checkbox" name="mystery" /> <span>mystery spring: hide <i>k</i> and find it from the graph</span></label>
+        <p class="reveal" data-reveal aria-live="polite"></p>
+      </fieldset>
+
+      <p class="muted small-note">The hanger itself is 0.1 kg.</p>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Record points for three different weights. What does the slope of the line tell you?</summary>
+        <p>
+          The slope is force ÷ stretch, which is the spring constant <i>k</i> in N/m: how many newtons it takes to
+          stretch the spring by one meter. A stiffer spring has a steeper line.
+        </p>
+      </details>
+      <details>
+        <summary>Double the mass hanging. What happens to the stretch?</summary>
+        <p>
+          It doubles too. At rest <i>k</i>Δ<i>x</i> = <i>mg</i>, so Δ<i>x</i> = <i>mg</i>/<i>k</i> is proportional to
+          the mass. That's what makes a spring a scale.
+        </p>
+      </details>
+      <details>
+        <summary>Pull the hanger down and let go. At the resting place, is the spring force zero?</summary>
+        <p>
+          No. At the resting place the spring pulls up with <i>mg</i>; it's the <em>net</em> force that's zero there.
+          Below that place the spring pulls harder than gravity and the net force points up; above it, the net force
+          points down. Either way it points back toward the resting place, so the hanger bounces around it.
+        </p>
+      </details>
+      <details>
+        <summary>Hang the same weight from two springs side by side, then two in a row. How does the stretch change?</summary>
+        <p>
+          Side by side, each spring carries half the weight, so the stretch is half: the pair acts like one spring
+          with 2<i>k</i>. In a row, each spring carries the whole weight and stretches the full amount, so the total
+          stretch doubles: the pair acts like one spring with <i>k</i>/2.
+        </p>
+      </details>
+      <details>
+        <summary>Tick "mystery spring". Find <i>k</i> using only the ruler and the weights.</summary>
+        <p>
+          Record a few points and read the slope of the best line. Or use one point: <i>k</i> = <i>mg</i>/Δ<i>x</i>.
+          With 0.3 kg and a stretch of 9.8 cm, <i>k</i> = 2.94 N ÷ 0.098 m = 30 N/m. More points make the answer more
+          trustworthy.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpSpring } from '../../scripts/visuals/spring';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="spring"]').forEach(setUpSpring);
+</script>

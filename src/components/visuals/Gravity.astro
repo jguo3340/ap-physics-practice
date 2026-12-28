@@ -1,0 +1,128 @@
+---
+// Interactive: two bodies pulling on each other by gravity.
+// Everything moving is drawn by src/scripts/visuals/gravity.ts.
+import Slider from './Slider.astro';
+import '../../styles/visuals.css';
+---
+
+<section class="sim card" id="gravity" data-sim="gravity" aria-labelledby="gravity-title">
+  <header class="sim-head">
+    <span class="sim-topics">Topics 2.3, 2.6</span>
+    <h2 id="gravity-title">Gravity between two bodies</h2>
+    <p class="muted">
+      Every mass pulls on every other mass. Drag the planet or the moon to change how far apart they are, and change
+      their masses. However different they are, the two pulls are always equal and opposite.
+    </p>
+  </header>
+
+  <div class="sim-layout">
+    <div class="sim-stage">
+      <div class="stage3d" data-stage role="img" aria-label="A 3D planet and moon in space, with equal and opposite gravity arrows between them">
+        <div class="view-bar">
+          <button type="button" class="view-button" data-view="3d" aria-pressed="true">3D</button>
+          <button type="button" class="view-button" data-view="above" aria-pressed="false">From above</button>
+        </div>
+        <p class="stage-hint">Drag the planet, the moon, or a <span class="grip-dot"></span> · drag anywhere else to turn</p>
+      </div>
+      <p class="sim-law" data-law></p>
+
+      <figure class="fbd-card fbd-two">
+        <figcaption>Free-body diagrams <span class="muted">of each body on its own</span></figcaption>
+        <div class="fbd-pair">
+          <div class="fbd-panel" data-fbd="A">
+            <p class="fbd-title">Planet A</p>
+            <svg class="fbd-svg" role="img" aria-label="Free-body diagram of planet A"></svg>
+            <ul class="fbd-list"></ul>
+            <p class="fbd-net" data-net></p>
+          </div>
+          <div class="fbd-panel" data-fbd="B">
+            <p class="fbd-title">Moon B</p>
+            <svg class="fbd-svg" role="img" aria-label="Free-body diagram of moon B"></svg>
+            <ul class="fbd-list"></ul>
+            <p class="fbd-net" data-net></p>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="graph-card">
+        <svg class="sim-svg" data-graph role="img" aria-label="Graph of the gravitational pull against distance: it falls off as one over r squared"></svg>
+      </figure>
+    </div>
+
+    <div class="sim-side">
+      <dl class="readouts single">
+        <div class="gravity"><dt>pull on each, <i>F</i></dt><dd data-out="force"></dd></div>
+        <div><dt>compared with the starting setup</dt><dd data-out="ratio"></dd></div>
+        <div><dt>planet A's acceleration, <i>F</i>/<i>M</i></dt><dd data-out="accelA"></dd></div>
+        <div><dt>moon B's acceleration, <i>F</i>/<i>m</i></dt><dd data-out="accelB"></dd></div>
+      </dl>
+      <p class="muted small-note">Sizes aren't to scale: this far apart, real planets would be specks.</p>
+      <p class="sim-status" data-status aria-live="polite"></p>
+
+      <fieldset class="controls">
+        <legend>Bodies</legend>
+        <Slider name="massA" min={1} max={12} step={0.5} value={6} unit="× 10²⁴ kg" digits={1}>planet A's mass <i>M</i></Slider>
+        <Slider name="massB" min={1} max={20} step={1} value={7} unit="× 10²² kg" digits={0}>moon B's mass <i>m</i></Slider>
+        <Slider name="distance" min={1.5} max={8} step={0.1} value={4} unit="× 10⁸ m" digits={1}>distance between centers <i>r</i></Slider>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Try a setup</legend>
+        <div class="chips">
+          <button type="button" class="chip" data-preset="6,7,3.8">About Earth and the Moon</button>
+          <button type="button" class="chip" data-preset="6,7,2">Half as far</button>
+          <button type="button" class="chip" data-preset="12,14,4">Both masses doubled</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="controls">
+        <legend>Show</legend>
+        <label class="check"><input type="checkbox" name="show-field" /> <span>planet A's gravitational field, <i>g</i> = <i>GM</i>/<i>r</i>²</span></label>
+      </fieldset>
+    </div>
+
+    <div class="try">
+      <h3>Try this</h3>
+      <details>
+        <summary>Which pulls harder: the planet on the moon, or the moon on the planet?</summary>
+        <p>
+          Neither. They pull on each other equally hard, in opposite directions, whatever their masses. That's
+          Newton's third law: the two pulls are one interaction, seen from each side.
+        </p>
+      </details>
+      <details>
+        <summary>Double the distance. What happens to the pull? What about three times the distance?</summary>
+        <p>
+          Twice as far, the pull drops to a quarter. Three times as far, to a ninth. Gravity follows an inverse-square
+          law: <i>F</i> ∝ 1/<i>r</i>².
+        </p>
+      </details>
+      <details>
+        <summary>Double just the moon's mass, then both masses. How does the pull change?</summary>
+        <p>
+          Doubling one mass doubles the pull; doubling both makes it four times as big, because <i>F</i> ∝ <i>Mm</i>.
+        </p>
+      </details>
+      <details>
+        <summary>If the two pulls are equal, why does the moon do most of the moving?</summary>
+        <p>
+          The same force gives a smaller mass a bigger acceleration, <i>a</i> = <i>F</i>/<i>m</i>. With these numbers
+          the planet has nearly 90 times the mass of the moon, so it accelerates nearly 90 times less.
+        </p>
+      </details>
+      <details>
+        <summary>Turn on the field. How does <i>g</i> change as you move away from the planet?</summary>
+        <p>
+          It falls off as 1/<i>r</i>² too: twice as far from the center, a quarter as strong. That's why your weight
+          on a mountaintop is only a tiny bit less than at sea level: you're barely farther from Earth's center.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setUpGravity } from '../../scripts/visuals/gravity';
+
+  document.querySelectorAll<HTMLElement>('[data-sim="gravity"]').forEach(setUpGravity);
+</script>

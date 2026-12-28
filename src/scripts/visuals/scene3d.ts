@@ -35,7 +35,9 @@ export type Role =
   | 'grass'
   | 'handle'
   | 'sky'
-  | 'board';
+  | 'board'
+  | 'purple'
+  | 'steel';
 
 const isDark = () => document.documentElement.dataset.mode === 'dark';
 
@@ -57,7 +59,11 @@ function readPalette(): Record<Role, string> {
     wood: dark ? '#9a6b42' : '#c9a27a',
     water: dark ? '#2f6474' : '#a9cbf3',
     grass: dark ? '#3f6447' : '#cfe0c3',
-    handle: dark ? '#f2d46b' : '#f0a020',
+    // Orange in both modes, so grips never look like a force arrow.
+    handle: dark ? '#ffa94d' : '#f08c00',
+    // Tension, springs, and pushes (see --force-purple in visuals.css).
+    purple: v('--force-purple') || (dark ? '#d2b8ff' : '#7b3fe4'),
+    steel: dark ? '#c9d1d6' : '#8d98a5',
     // The air behind everything; the floor fades into it in the distance.
     sky: dark ? '#22403a' : '#f1f4f7',
     // An upright measuring board behind a scene.
@@ -185,7 +191,9 @@ export class Stage3D {
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
     this.sun = new THREE.DirectionalLight(0xffffff, 1.9);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    // Smaller shadow maps on phones: a page can hold several of these scenes.
+    const shadowSize = window.innerWidth < 700 ? 1024 : 2048;
+    this.sun.shadow.mapSize.set(shadowSize, shadowSize);
     this.sun.shadow.bias = -0.0005;
     this.sun.shadow.radius = 4;
     this.scene.add(this.sun, this.sun.target);

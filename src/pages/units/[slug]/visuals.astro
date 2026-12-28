@@ -5,6 +5,12 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import MotionGraphs from '../../../components/visuals/MotionGraphs.astro';
 import Projectile from '../../../components/visuals/Projectile.astro';
 import RiverCrossing from '../../../components/visuals/RiverCrossing.astro';
+import Ramp from '../../../components/visuals/Ramp.astro';
+import Pulley from '../../../components/visuals/Pulley.astro';
+import Spring from '../../../components/visuals/Spring.astro';
+import Circle from '../../../components/visuals/Circle.astro';
+import Wheel from '../../../components/visuals/Wheel.astro';
+import Gravity from '../../../components/visuals/Gravity.astro';
 import { units, type Unit } from '../../../data/units';
 import { getUnitVisuals, type Visual } from '../../../data/visuals';
 import { url } from '../../../site';
@@ -26,6 +32,12 @@ const components: Record<string, any> = {
   'motion-graphs': MotionGraphs,
   projectile: Projectile,
   'river-crossing': RiverCrossing,
+  ramp: Ramp,
+  pulley: Pulley,
+  spring: Spring,
+  circle: Circle,
+  'ferris-wheel': Wheel,
+  gravity: Gravity,
 };
 ---
 
@@ -38,8 +50,8 @@ const components: Record<string, any> = {
       <a class="back" href={url(`/units/${unit.slug}`)}>← Unit {unit.number}: {unit.title}</a>
       <h1>See it move</h1>
       <p class="lead muted">
-        Drag the sliders, press play, and watch what changes. Each one ends with a few questions to try
-        before you look at the answer.
+        Grab the orange handles (or use the sliders), press play, and watch what changes. Each one ends with
+        a few questions to try before you look at the answer.
       </p>
       <nav class="jump" aria-label="Visuals on this page">
         {visuals.map((v) => <a href={`#${v.id}`}>{v.title}</a>)}
